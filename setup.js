@@ -1,0 +1,296 @@
+const ui = {
+  todayLabel: document.getElementById("todayLabel"),
+  monthlyAttendanceCounter: document.getElementById("monthlyAttendanceCounter"),
+  monthlyKgCounter: document.getElementById("monthlyKgCounter"),
+  dailyKgCounter: document.getElementById("dailyKgCounter"),
+  homeTodayTitle: document.getElementById("homeTodayTitle"),
+  homeTodaySubtitle: document.getElementById("homeTodaySubtitle"),
+  homeTodayCount: document.getElementById("homeTodayCount"),
+  goWorkoutBtn: document.getElementById("goWorkoutBtn"),
+  routineTitle: document.getElementById("routineTitle"),
+  routineSubtitle: document.getElementById("routineSubtitle"),
+  exerciseList: document.getElementById("exerciseList"),
+  upcomingText: document.getElementById("upcomingText"),
+  upcomingPreview: document.getElementById("upcomingPreview"),
+  toggleUpcomingPreviewBtn: document.getElementById("toggleUpcomingPreviewBtn"),
+  completeWorkoutBtn: document.getElementById("completeWorkoutBtn"),
+  resetTodayBtn: document.getElementById("resetTodayBtn"),
+  restDaySelect: document.getElementById("restDaySelect"),
+  daySelectLabel: document.getElementById("daySelectLabel"),
+  daySelect: document.getElementById("daySelect"),
+  editWorkoutSelect: document.getElementById("editWorkoutSelect"),
+  editorList: document.getElementById("editorList"),
+  togglePlanExercisesBtn: document.getElementById("togglePlanExercisesBtn"),
+  planExercisesBlock: document.getElementById("planExercisesBlock"),
+  planExerciseSummary: document.getElementById("planExerciseSummary"),
+  rotationWorkoutList: document.getElementById("rotationWorkoutList"),
+  weeklyDaySchedule: document.getElementById("weeklyDaySchedule"),
+  workoutNamePanel: document.getElementById("workoutNamePanel"),
+  workoutNameLabel: document.getElementById("workoutNameLabel"),
+  workoutNameInput: document.getElementById("workoutNameInput"),
+  saveWorkoutNameBtn: document.getElementById("saveWorkoutNameBtn"),
+  todayWorkoutSelect: document.getElementById("todayWorkoutSelect"),
+  todayPlanDayLabel: document.getElementById("todayPlanDayLabel"),
+  clearTodayWorkoutBtn: document.getElementById("clearTodayWorkoutBtn"),
+  addExerciseForm: document.getElementById("addExerciseForm"),
+  addWorkoutSelect: document.getElementById("addWorkoutSelect"),
+  exerciseNameInput: document.getElementById("exerciseNameInput"),
+  exerciseWeightInput: document.getElementById("exerciseWeightInput"),
+  exerciseRepsInput: document.getElementById("exerciseRepsInput"),
+  exerciseSetsInput: document.getElementById("exerciseSetsInput"),
+  specificDateInput: document.getElementById("specificDateInput"),
+  specificWorkoutSelect: document.getElementById("specificWorkoutSelect"),
+  applyDayWorkoutBtn: document.getElementById("applyDayWorkoutBtn"),
+  clearDayWorkoutBtn: document.getElementById("clearDayWorkoutBtn"),
+  specificDateSummary: document.getElementById("specificDateSummary"),
+  pastDateInput: document.getElementById("pastDateInput"),
+  markPastDoneBtn: document.getElementById("markPastDoneBtn"),
+  unmarkPastDoneBtn: document.getElementById("unmarkPastDoneBtn"),
+  calendarMonthLabel: document.getElementById("calendarMonthLabel"),
+  calendarGrid: document.getElementById("calendarGrid"),
+  exerciseTemplate: document.getElementById("exerciseTemplate"),
+  navButtons: Array.from(document.querySelectorAll(".site-nav .nav-btn, .bottom-nav .nav-btn")),
+  pages: Array.from(document.querySelectorAll("#homePage, #workoutPage, #planPage, #profilePage")),
+  starterPlanBanner: document.getElementById("starterPlanBanner"),
+  dismissStarterBannerBtn: document.getElementById("dismissStarterBannerBtn"),
+  toggleHomeStatsBtn: document.getElementById("toggleHomeStatsBtn"),
+  homeMoreStats: document.getElementById("homeMoreStats"),
+  planSimpleView: document.getElementById("planSimpleView"),
+  planEditView: document.getElementById("planEditView"),
+  openPlanEditBtn: document.getElementById("openPlanEditBtn"),
+  closePlanEditBtn: document.getElementById("closePlanEditBtn"),
+  workoutCompleteDialog: document.getElementById("workoutCompleteDialog"),
+  workoutCompleteTitle: document.getElementById("workoutCompleteTitle"),
+  workoutCompleteMessage: document.getElementById("workoutCompleteMessage"),
+  workoutCompleteStreak: document.getElementById("workoutCompleteStreak"),
+  workoutCompleteHomeBtn: document.getElementById("workoutCompleteHomeBtn"),
+  youSubnavButtons: Array.from(document.querySelectorAll(".you-subnav-btn")),
+  syncStatus: document.getElementById("syncStatus"),
+  syncLoggedOut: document.getElementById("syncLoggedOut"),
+  syncLoggedIn: document.getElementById("syncLoggedIn"),
+  syncEmail: document.getElementById("syncEmail"),
+  syncPassword: document.getElementById("syncPassword"),
+  syncLoginBtn: document.getElementById("syncLoginBtn"),
+  syncSignupBtn: document.getElementById("syncSignupBtn"),
+  syncLogoutBtn: document.getElementById("syncLogoutBtn"),
+  syncPullBtn: document.getElementById("syncPullBtn"),
+  syncPushBtn: document.getElementById("syncPushBtn"),
+  syncUserEmail: document.getElementById("syncUserEmail"),
+  offlineIndicator: document.getElementById("offlineIndicator"),
+  dailyCardioCounter: document.getElementById("dailyCardioCounter"),
+  dailyCardioDetail: document.getElementById("dailyCardioDetail"),
+  dailyCardioTile: document.getElementById("dailyCardioTile"),
+  cardioPresetSelect: document.getElementById("cardioPresetSelect"),
+  cardioMinutesInput: document.getElementById("cardioMinutesInput"),
+  cardioDifficultyInput: document.getElementById("cardioDifficultyInput"),
+  weightsFieldsRow: document.getElementById("weightsFieldsRow"),
+  cardioFieldsRow: document.getElementById("cardioFieldsRow"),
+  cardioPresetRow: document.getElementById("cardioPresetRow"),
+  exerciseNameField: document.getElementById("exerciseNameField"),
+  weeklyStreakCounter: document.getElementById("weeklyStreakCounter"),
+  weeklyVolumeCounter: document.getElementById("weeklyVolumeCounter"),
+  weeklyVolumeCompare: document.getElementById("weeklyVolumeCompare"),
+  useLastSessionBtn: document.getElementById("useLastSessionBtn"),
+  exerciseHistoryPanel: document.getElementById("exerciseHistoryPanel"),
+  exerciseHistoryTitle: document.getElementById("exerciseHistoryTitle"),
+  exerciseHistorySubtitle: document.getElementById("exerciseHistorySubtitle"),
+  exerciseHistoryChart: document.getElementById("exerciseHistoryChart"),
+  exerciseHistoryPoints: document.getElementById("exerciseHistoryPoints"),
+  closeExerciseHistoryBtn: document.getElementById("closeExerciseHistoryBtn"),
+  workoutHistoryBlock: document.getElementById("workoutHistoryBlock"),
+  workoutHistoryTitle: document.getElementById("workoutHistoryTitle"),
+  workoutHistoryList: document.getElementById("workoutHistoryList"),
+  copyHistoryWeightsBtn: document.getElementById("copyHistoryWeightsBtn"),
+  duplicateWorkoutBtn: document.getElementById("duplicateWorkoutBtn"),
+  deleteWorkoutBtn: document.getElementById("deleteWorkoutBtn"),
+  exerciseKindInput: document.getElementById("exerciseKindInput"),
+  exerciseNoteInput: document.getElementById("exerciseNoteInput"),
+  cloudConfirmDialog: document.getElementById("cloudConfirmDialog"),
+  cloudConfirmMessage: document.getElementById("cloudConfirmMessage"),
+  cloudConfirmUseCloud: document.getElementById("cloudConfirmUseCloud"),
+  cloudConfirmKeepPhone: document.getElementById("cloudConfirmKeepPhone"),
+  workoutExerciseFilter: document.getElementById("workoutExerciseFilter"),
+  expandAllExercisesBtn: document.getElementById("expandAllExercisesBtn"),
+  collapseAllExercisesBtn: document.getElementById("collapseAllExercisesBtn"),
+  recordsTodaySummary: document.getElementById("recordsTodaySummary"),
+  recordsTodayList: document.getElementById("recordsTodayList"),
+  recordsAllSummary: document.getElementById("recordsAllSummary"),
+  recordsAllList: document.getElementById("recordsAllList"),
+  recordsOneRmSummary: document.getElementById("recordsOneRmSummary"),
+  recordsOneRmList: document.getElementById("recordsOneRmList"),
+  profileAvatarInitials: document.getElementById("profileAvatarInitials"),
+  profileEmailLine: document.getElementById("profileEmailLine"),
+  profileSummaryLine: document.getElementById("profileSummaryLine"),
+  profileDisplayName: document.getElementById("profileDisplayName"),
+  profileHeight: document.getElementById("profileHeight"),
+  profileBodyWeight: document.getElementById("profileBodyWeight"),
+  profileAge: document.getElementById("profileAge"),
+  saveProfileBtn: document.getElementById("saveProfileBtn"),
+  darkModeToggle: document.getElementById("darkModeToggle"),
+  liquidBackgroundToggle: document.getElementById("liquidBackgroundToggle"),
+  liquidBackgroundHint: document.getElementById("liquidBackgroundHint"),
+  themeSwatches: document.getElementById("themeSwatches"),
+  notificationPermissionHint: document.getElementById("notificationPermissionHint"),
+  enableNotificationsBtn: document.getElementById("enableNotificationsBtn"),
+  creatineReminderToggle: document.getElementById("creatineReminderToggle"),
+  creatineReminderTime: document.getElementById("creatineReminderTime"),
+  testNotificationBtn: document.getElementById("testNotificationBtn"),
+  sessionNoteInput: document.getElementById("sessionNoteInput"),
+  exportJsonBtn: document.getElementById("exportJsonBtn"),
+  exportCsvBtn: document.getElementById("exportCsvBtn"),
+  bwChartContainer: document.getElementById("bwChartContainer"),
+  bwChart: document.getElementById("bwChart"),
+  calendarPrevBtn: document.getElementById("calendarPrevBtn"),
+  calendarNextBtn: document.getElementById("calendarNextBtn")
+};
+
+const YOU_PANELS = ["youProfilePanel", "youRecordsPanel", "youCalendarPanel"];
+let upcomingPreviewVisible = false;
+let homeStatsExpanded = true;
+let showPrsOnly = false;
+let planExercisesExpanded = false;
+let planEditMode = false;
+let activeYouPanel = "youProfilePanel";
+let selectedExerciseHistoryName = null;
+let reminderCheckInterval = null;
+let exercisesExpanded = false;
+let restTimerInterval = null;
+let restTimerEndsAt = 0;
+let cloudPullPending = null;
+let syncPending = false;
+
+function renderAll() {
+  renderHomeAndWorkout();
+  renderUpcoming();
+  renderPlanPage();
+  renderRecordsPage();
+  renderProfilePage();
+  renderSpecificDayOverride();
+  renderTodayWorkoutPicker();
+  renderCalendarAndStats();
+  updateOfflineIndicator();
+}
+
+function setup() {
+  ui.pastDateInput.max = dateKey();
+  ui.pastDateInput.value = dateKey();
+  ui.specificDateInput.value = dateKey();
+  renderNav();
+  initSupabase();
+  ui.syncLoginBtn.addEventListener("click", syncLogin);
+  ui.syncSignupBtn.addEventListener("click", syncSignup);
+  ui.syncLogoutBtn.addEventListener("click", syncLogout);
+  ui.syncPullBtn.addEventListener("click", syncPull);
+  ui.syncPushBtn.addEventListener("click", pushToCloud);
+  ui.duplicateWorkoutBtn?.addEventListener("click", () => {
+    const id = ui.editWorkoutSelect?.value;
+    if (!id || id === CREATE_WORKOUT_VALUE) return;
+    const workout = duplicateWorkoutById(id);
+    if (!workout) return;
+    ui.editWorkoutSelect.value = workout.id;
+    syncAddWorkoutFromEditor();
+    planExercisesExpanded = true;
+    renderAll();
+  });
+  ui.deleteWorkoutBtn?.addEventListener("click", () => {
+    if (ui.editWorkoutSelect.value) deleteWorkoutById(ui.editWorkoutSelect.value);
+  });
+  ui.cloudConfirmDialog?.addEventListener("close", async () => {
+    if (ui.cloudConfirmDialog.returnValue === "cloud" && cloudPullPending) {
+      await applyCloudPull(cloudPullPending);
+      cloudPullPending = null;
+    } else if (ui.cloudConfirmDialog.returnValue === "keep") {
+      await pushToCloud();
+      setSyncStatus("Kept this device's data and saved it to the cloud.");
+      cloudPullPending = null;
+    } else {
+      cloudPullPending = null;
+    }
+  });
+  window.addEventListener("online", () => { updateOfflineIndicator(); pushToCloud(); });
+  window.addEventListener("offline", updateOfflineIndicator);
+  ui.completeWorkoutBtn.addEventListener("click", completeTodayWorkout);
+  ui.resetTodayBtn.addEventListener("click", resetTodayProgress);
+  ui.markPastDoneBtn.addEventListener("click", markPastDone);
+  ui.unmarkPastDoneBtn.addEventListener("click", unmarkPastDone);
+  ui.restDaySelect.addEventListener("change", handleRestDayChange);
+  ui.daySelect.addEventListener("change", renderEditor);
+  ui.editWorkoutSelect.addEventListener("change", handleEditWorkoutSelectChange);
+  ui.addWorkoutSelect.addEventListener("change", handleAddWorkoutSelectChange);
+  ui.saveWorkoutNameBtn.addEventListener("click", handleSaveWorkoutName);
+  ui.addExerciseForm.addEventListener("submit", handleAddExercise);
+  ui.exerciseKindInput?.addEventListener("change", syncAddExerciseFormLayout);
+  ui.cardioPresetSelect?.addEventListener("change", syncAddExerciseFormLayout);
+  syncAddExerciseFormLayout();
+  ui.todayWorkoutSelect.addEventListener("change", applyTodayWorkout);
+  ui.clearTodayWorkoutBtn.addEventListener("click", clearTodayWorkout);
+  ui.toggleUpcomingPreviewBtn.addEventListener("click", () => { upcomingPreviewVisible = !upcomingPreviewVisible; renderUpcoming(); });
+  ui.togglePlanExercisesBtn?.addEventListener("click", () => {
+    setPlanExercisesExpanded(!planExercisesExpanded);
+  });
+  ui.closeExerciseHistoryBtn?.addEventListener("click", hideExerciseHistory);
+  ui.applyDayWorkoutBtn.addEventListener("click", applySpecificDayWorkout);
+  ui.clearDayWorkoutBtn.addEventListener("click", clearSpecificDayWorkout);
+  ui.specificDateInput.addEventListener("change", renderSpecificDayOverride);
+  ui.saveProfileBtn?.addEventListener("click", saveUserProfile);
+  ui.darkModeToggle?.addEventListener("change", () => setDarkMode(ui.darkModeToggle.checked));
+  ui.liquidBackgroundToggle?.addEventListener("change", () => setLiquidBackground(ui.liquidBackgroundToggle.checked));
+  initLiquidBackground();
+  startReminderChecks();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkReminders();
+  });
+  ui.enableNotificationsBtn?.addEventListener("click", () => requestNotificationPermission());
+  ui.creatineReminderToggle?.addEventListener("change", async () => {
+    if (ui.creatineReminderToggle.checked && Notification.permission !== "granted") {
+      const perm = await requestNotificationPermission();
+      if (perm !== "granted") {
+        ui.creatineReminderToggle.checked = false;
+      }
+    }
+    saveCreatineReminderSettings();
+  });
+  ui.creatineReminderTime?.addEventListener("change", saveCreatineReminderSettings);
+  ui.testNotificationBtn?.addEventListener("click", () => {
+    if (!showAppNotification("BBL test", "Notifications are working.", "bbl-test")) {
+      alert("Allow notifications first.");
+    }
+  });
+  ui.workoutExerciseFilter?.addEventListener("change", () => {
+    showPrsOnly = ui.workoutExerciseFilter.value === "prs";
+    renderHomeAndWorkout();
+  });
+  ui.expandAllExercisesBtn?.addEventListener("click", () => {
+    exercisesExpanded = true;
+    renderHomeAndWorkout();
+  });
+  ui.collapseAllExercisesBtn?.addEventListener("click", () => {
+    exercisesExpanded = false;
+    renderHomeAndWorkout();
+  });
+  ui.toggleHomeStatsBtn?.addEventListener("click", () => setHomeStatsExpanded(!homeStatsExpanded));
+  ui.dismissStarterBannerBtn?.addEventListener("click", dismissStarterPlanBanner);
+  ui.openPlanEditBtn?.addEventListener("click", () => setPlanEditMode(true));
+  ui.closePlanEditBtn?.addEventListener("click", () => setPlanEditMode(false));
+  ui.sessionNoteInput?.addEventListener("input", saveSessionNote);
+  ui.exportJsonBtn?.addEventListener("click", exportJson);
+  ui.exportCsvBtn?.addEventListener("click", exportCsv);
+  ui.calendarPrevBtn?.addEventListener("click", () => {
+    calendarViewMonth -= 1;
+    if (calendarViewMonth < 0) { calendarViewMonth = 11; calendarViewYear -= 1; }
+    renderCalendarAndStats();
+  });
+  ui.calendarNextBtn?.addEventListener("click", () => {
+    calendarViewMonth += 1;
+    if (calendarViewMonth > 11) { calendarViewMonth = 0; calendarViewYear += 1; }
+    renderCalendarAndStats();
+  });
+  ui.workoutCompleteDialog?.addEventListener("close", () => {
+    if (ui.workoutCompleteDialog.returnValue === "home") navigateToPage("homePage");
+  });
+  setHomeStatsExpanded(homeStatsExpanded);
+  renderAll();
+  if (shouldAutoOpenWorkout()) navigateToPage("workoutPage");
+}
+
+setup();

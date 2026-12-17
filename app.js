@@ -21,7 +21,8 @@ const THEME_OPTIONS = [
   { id: "purple", label: "Purple", swatches: ["#7C3AED", "#6D28D9", "#F5F3FF"] },
   { id: "green", label: "Green", swatches: ["#16A34A", "#059669", "#F0FDF4"] },
   { id: "mustard", label: "Mustard", swatches: ["#CA8A04", "#A16207", "#FEFCE8"] },
-  { id: "pink", label: "Pink", swatches: ["#DB2777", "#BE185D", "#FDF2F8"] }
+  { id: "pink", label: "Pink", swatches: ["#DB2777", "#BE185D", "#FDF2F8"] },
+  { id: "mono", label: "Mono", swatches: ["#111111", "#777777", "#FFFFFF"] }
 ];
 
 const WANDAS_PREFAB_WORKOUTS = [
