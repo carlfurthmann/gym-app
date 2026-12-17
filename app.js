@@ -61,6 +61,8 @@ let cloudPushTimer = null;
 let liquidEtherInstance = null;
 let liquidEtherFailed = false;
 let authSession = null;
+let calendarViewYear = new Date().getFullYear();
+let calendarViewMonth = new Date().getMonth();
 
 function cssThemeVar(name, fallback) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -426,7 +428,14 @@ const ui = {
   enableNotificationsBtn: document.getElementById("enableNotificationsBtn"),
   creatineReminderToggle: document.getElementById("creatineReminderToggle"),
   creatineReminderTime: document.getElementById("creatineReminderTime"),
-  testNotificationBtn: document.getElementById("testNotificationBtn")
+  testNotificationBtn: document.getElementById("testNotificationBtn"),
+  sessionNoteInput: document.getElementById("sessionNoteInput"),
+  exportJsonBtn: document.getElementById("exportJsonBtn"),
+  exportCsvBtn: document.getElementById("exportCsvBtn"),
+  bwChartContainer: document.getElementById("bwChartContainer"),
+  bwChart: document.getElementById("bwChart"),
+  calendarPrevBtn: document.getElementById("calendarPrevBtn"),
+  calendarNextBtn: document.getElementById("calendarNextBtn")
 };
 const YOU_PANELS = ["youProfilePanel", "youRecordsPanel", "youCalendarPanel"];
 let upcomingPreviewVisible = false;
@@ -483,6 +492,9 @@ function normalizeExercises(exercises) {
 
 function exerciseVolume(exercise) {
   if (isCardioExercise(exercise)) return 0;
+  if (exercise.setLog && exercise.setLog.length) {
+    return exercise.setLog.reduce((sum, s) => sum + parseFirstNumber(s.weight) * parseFirstNumber(s.reps), 0);
+  }
   return parseFirstNumber(exercise.weight) * parseFirstNumber(exercise.reps) * (parseFirstNumber(exercise.sets || "1") || 1);
 }
 
@@ -504,10 +516,18 @@ function formatExerciseInfo(exercise) {
     const diffText = diff ? ` · difficulty ${diff}` : "";
     return mins ? `${mins} min${diffText}` : "Time not set";
   }
+  if (exercise.setLog && exercise.setLog.length) {
+    const parts = exercise.setLog.map((s, i) => {
+      const w = s.weight ? `${s.weight}kg` : "—";
+      const r = s.reps ? `×${s.reps}` : "";
+      return `${w}${r}`;
+    });
+    return `${exercise.setLog.length} sets: ${parts.join(" · ")}`;
+  }
   const weight = exercise.weight ? `${exercise.weight} kg` : "Weight not set";
   const reps = exercise.reps ? `${exercise.reps} reps` : "Reps not set";
   const sets = exercise.sets ? `${exercise.sets} sets` : "Sets not set";
-  return `${weight} x ${reps} x ${sets}`;
+  return `${weight} × ${reps} × ${sets}`;
 }
 
 function formatWarmupLine(exercise) {
@@ -634,7 +654,8 @@ function migrateState(parsed) {
     displayName: s.userProfile?.displayName || "",
     heightCm: s.userProfile?.heightCm || "",
     bodyWeightKg: s.userProfile?.bodyWeightKg || "",
-    age: s.userProfile?.age || ""
+    age: s.userProfile?.age || "",
+    bodyWeightHistory: Array.isArray(s.userProfile?.bodyWeightHistory) ? s.userProfile.bodyWeightHistory : []
   };
   const defaultLiquidBg = !isMobileDevice();
   const creatineReminder = s.userSettings?.reminders?.creatine || {};
@@ -652,6 +673,9 @@ function migrateState(parsed) {
       }
     }
   };
+  s.sessionNotes = s.sessionNotes || {};
+  s.setLogByDate = s.setLogByDate || {};
+  s.doneSetsByDate = s.doneSetsByDate || {};
   s.workoutLibrary.forEach((w) => w.exercises.forEach(normalizeExercise));
   Object.keys(s.dailyWorkoutOverrides || {}).forEach((key) => {
     const val = s.dailyWorkoutOverrides[key];
@@ -686,7 +710,10 @@ function getStatePayload() {
     workoutSessions: state.workoutSessions,
     personalBests: state.personalBests,
     userProfile: state.userProfile,
-    userSettings: state.userSettings
+    userSettings: state.userSettings,
+    sessionNotes: state.sessionNotes,
+    setLogByDate: state.setLogByDate,
+    doneSetsByDate: state.doneSetsByDate
   };
 }
 
@@ -736,11 +763,22 @@ function setDarkMode(enabled) {
 }
 
 function saveUserProfile() {
+  const newBwKg = ui.profileBodyWeight?.value.trim() || "";
+  const prevBwKg = state.userProfile?.bodyWeightKg || "";
+  const history = Array.isArray(state.userProfile?.bodyWeightHistory) ? state.userProfile.bodyWeightHistory : [];
+  if (newBwKg && newBwKg !== prevBwKg) {
+    const kg = parseFloat(newBwKg);
+    if (!Number.isNaN(kg) && kg > 0) {
+      history.push({ date: dateKey(), kg });
+      if (history.length > 365) history.splice(0, history.length - 365);
+    }
+  }
   state.userProfile = {
     displayName: ui.profileDisplayName?.value.trim() || "",
     heightCm: ui.profileHeight?.value.trim() || "",
-    bodyWeightKg: ui.profileBodyWeight?.value.trim() || "",
-    age: ui.profileAge?.value.trim() || ""
+    bodyWeightKg: newBwKg,
+    age: ui.profileAge?.value.trim() || "",
+    bodyWeightHistory: history
   };
   saveState();
   renderProfilePage();
@@ -767,6 +805,7 @@ function renderProfilePage() {
   if (ui.profileHeight && document.activeElement !== ui.profileHeight) ui.profileHeight.value = profile.heightCm || "";
   if (ui.profileBodyWeight && document.activeElement !== ui.profileBodyWeight) ui.profileBodyWeight.value = profile.bodyWeightKg || "";
   if (ui.profileAge && document.activeElement !== ui.profileAge) ui.profileAge.value = profile.age || "";
+  renderBodyWeightHistory();
   if (ui.darkModeToggle) ui.darkModeToggle.checked = Boolean(state.userSettings?.darkMode);
   if (ui.liquidBackgroundToggle) ui.liquidBackgroundToggle.checked = Boolean(state.userSettings?.liquidBackground);
   updateLiquidBackgroundHint(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -859,11 +898,23 @@ function updatePersonalBestsFromExercises(exercises, dateKey) {
     if (vol <= 0) return;
     const best = getPersonalBest(exercise.name);
     if (!best || vol > (best.volume || 0)) {
+      let bestWeight = exercise.weight;
+      let bestReps = exercise.reps;
+      let bestSets = exercise.sets;
+      if (exercise.setLog && exercise.setLog.length) {
+        const topSet = exercise.setLog.reduce((top, s) => {
+          const v = parseFirstNumber(s.weight) * parseFirstNumber(s.reps);
+          return v > parseFirstNumber(top.weight) * parseFirstNumber(top.reps) ? s : top;
+        }, exercise.setLog[0]);
+        bestWeight = topSet.weight;
+        bestReps = topSet.reps;
+        bestSets = String(exercise.setLog.length);
+      }
       mergeBestRecord(exercise.name, {
         volume: vol,
-        weight: exercise.weight,
-        reps: exercise.reps,
-        sets: exercise.sets,
+        weight: bestWeight,
+        reps: bestReps,
+        sets: bestSets,
         dateKey
       });
     }
@@ -915,11 +966,30 @@ function formatOneRmLine(name) {
 
 function recordWorkoutSession(date, routine) {
   if (!routine.workoutId || !routine.exercises.length) return;
+  const dk = formatDateKey(date);
+  const dayName = dayNameFromDate(date);
+  const exercises = routine.exercises.map((exercise, idx) => {
+    const ex = deepCopy(exercise);
+    if (!isCardioExercise(exercise)) {
+      const exId = `${dayName}-${idx}`;
+      const setLog = state.setLogByDate?.[dk]?.[exId];
+      if (setLog && setLog.length) {
+        ex.setLog = deepCopy(setLog);
+        const topSet = setLog.reduce((top, s) => {
+          return parseFirstNumber(s.weight) >= parseFirstNumber(top.weight) ? s : top;
+        }, setLog[0]);
+        ex.weight = topSet.weight;
+        ex.reps = topSet.reps;
+        ex.sets = String(setLog.length);
+      }
+    }
+    return ex;
+  });
   const entry = {
-    dateKey: formatDateKey(date),
+    dateKey: dk,
     workoutId: routine.workoutId,
     workoutName: routine.focus,
-    exercises: deepCopy(routine.exercises)
+    exercises
   };
   state.workoutSessions = (state.workoutSessions || []).filter((s) => s.dateKey !== entry.dateKey);
   state.workoutSessions.push(entry);
@@ -940,6 +1010,8 @@ function formatSessionDate(dateKey) {
 function copyLastSessionWeightsToWorkout(workoutId, session) {
   const workout = getWorkoutById(workoutId);
   if (!workout || !session) return false;
+  const today = dateKey();
+  const dayName = dayNameFromDate(new Date());
   let copied = 0;
   session.exercises.forEach((past) => {
     const idx = workout.exercises.findIndex((cur) => cur.name === past.name);
@@ -954,6 +1026,12 @@ function copyLastSessionWeightsToWorkout(workoutId, session) {
     cur.warmupSets = past.warmupSets || "";
     cur.note = past.note || "";
     normalizeExercise(cur);
+    if (past.setLog && past.setLog.length) {
+      state.setLogByDate = state.setLogByDate || {};
+      state.setLogByDate[today] = state.setLogByDate[today] || {};
+      const exId = `${dayName}-${idx}`;
+      state.setLogByDate[today][exId] = deepCopy(past.setLog);
+    }
     copied += 1;
   });
   if (!copied) return false;
@@ -1636,7 +1714,10 @@ function isExerciseCountedForDate(date, routine, idx) {
   const key = formatDateKey(date);
   if (state.completedByDate[key]) return true;
   const dayName = dayNameFromDate(date);
-  return new Set(state.doneByDate[key] || []).has(`${dayName}-${idx}`);
+  const exId = `${dayName}-${idx}`;
+  if (new Set(state.doneByDate[key] || []).has(exId)) return true;
+  const setsDone = state.doneSetsByDate?.[key]?.[exId];
+  return Array.isArray(setsDone) && setsDone.some(Boolean);
 }
 
 function markAllExercisesDoneForDate(date, routine) {
@@ -1644,14 +1725,35 @@ function markAllExercisesDoneForDate(date, routine) {
   const key = formatDateKey(date);
   const dayName = dayNameFromDate(date);
   state.doneByDate[key] = routine.exercises.map((_, idx) => `${dayName}-${idx}`);
+  state.doneSetsByDate = state.doneSetsByDate || {};
+  state.doneSetsByDate[key] = state.doneSetsByDate[key] || {};
+  routine.exercises.forEach((exercise, idx) => {
+    if (isCardioExercise(exercise)) return;
+    const exId = `${dayName}-${idx}`;
+    const numSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+    const existing = state.setLogByDate?.[key]?.[exId] || [];
+    const totalSets = Math.max(numSets, existing.length);
+    state.doneSetsByDate[key][exId] = Array.from({ length: totalSets }, () => true);
+  });
 }
 
 function computeTotalKgForDate(date, routine) {
+  const key = formatDateKey(date);
+  const dayName = dayNameFromDate(date);
   let total = 0;
   routine.exercises.forEach((exercise, idx) => {
-    if (!isExerciseCountedForDate(date, routine, idx)) return;
     if (isCardioExercise(exercise)) return;
-    total += exerciseVolume(exercise);
+    if (!isExerciseCountedForDate(date, routine, idx)) return;
+    const exId = `${dayName}-${idx}`;
+    const setLog = state.setLogByDate?.[key]?.[exId];
+    const doneSets = state.doneSetsByDate?.[key]?.[exId];
+    if (setLog && setLog.length && doneSets) {
+      setLog.forEach((s, si) => {
+        if (doneSets[si]) total += parseFirstNumber(s.weight) * parseFirstNumber(s.reps);
+      });
+    } else {
+      total += exerciseVolume(exercise);
+    }
   });
   return Math.round(total);
 }
@@ -1781,6 +1883,13 @@ function renderWorkoutHistory(todayRoutine) {
   ui.workoutHistoryBlock.classList.remove("hidden");
   ui.workoutHistoryTitle.textContent = `Last time (${formatSessionDate(previous.dateKey)}): ${previous.workoutName}`;
   ui.workoutHistoryList.innerHTML = "";
+  const prevNote = state.sessionNotes?.[previous.dateKey];
+  if (prevNote) {
+    const noteLine = document.createElement("p");
+    noteLine.className = "history-line";
+    noteLine.textContent = `📝 ${prevNote}`;
+    ui.workoutHistoryList.appendChild(noteLine);
+  }
   previous.exercises.forEach((ex) => {
     const line = document.createElement("p");
     line.className = "history-line";
@@ -1934,6 +2043,113 @@ function formatBestLine(best) {
   return `Previous best: ${best.weight} kg × ${best.reps} × ${best.sets || "1"} (${formatSessionDate(best.dateKey)})`;
 }
 
+function getOverloadNudge(exerciseName) {
+  const sessions = (state.workoutSessions || [])
+    .filter((s) => s.exercises.some((e) => e.name === exerciseName && !isCardioExercise(e)))
+    .slice(0, 4);
+  if (sessions.length < 3) return null;
+  const topWeights = sessions.map((s) => {
+    const ex = s.exercises.find((e) => e.name === exerciseName);
+    if (!ex) return 0;
+    if (ex.setLog && ex.setLog.length) {
+      return Math.max(...ex.setLog.map((set) => parseFirstNumber(set.weight)));
+    }
+    return parseFirstNumber(ex.weight);
+  });
+  const recent3 = topWeights.slice(0, 3);
+  if (recent3.every((w) => w > 0 && w === recent3[0])) return "→ Ready to go heavier?";
+  return null;
+}
+
+function renderBodyWeightHistory() {
+  if (!ui.bwChart || !ui.bwChartContainer) return;
+  const history = (state.userProfile?.bodyWeightHistory || []).filter((e) => e.kg > 0);
+  if (history.length < 2) {
+    ui.bwChartContainer.classList.add("hidden");
+    return;
+  }
+  ui.bwChartContainer.classList.remove("hidden");
+  const width = 320;
+  const height = 120;
+  const padX = 24;
+  const padY = 16;
+  const values = history.map((e) => e.kg);
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const range = Math.max(max - min, 0.5);
+  const plotW = width - padX * 2;
+  const plotH = height - padY * 2;
+  const coords = history.map((e, i) => ({
+    x: padX + (history.length === 1 ? plotW / 2 : (i / (history.length - 1)) * plotW),
+    y: padY + plotH - ((e.kg - min) / range) * plotH,
+    e
+  }));
+  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--primary)" />`).join("");
+  ui.bwChart.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="var(--border)" stroke-width="1" />
+      <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${height - padY}" stroke="var(--border)" stroke-width="1" />
+      <polyline points="${polyline}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      ${dots}
+      <text x="${padX}" y="${padY - 3}" fill="var(--muted)" font-size="9">${max} kg</text>
+      <text x="${padX}" y="${height - padY + 12}" fill="var(--muted)" font-size="9">${min} kg</text>
+    </svg>`;
+}
+
+function exportJson() {
+  const data = JSON.stringify(getStatePayload(), null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bbl-backup-${dateKey()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCsv() {
+  const rows = [["Date", "Workout", "Exercise", "Kind", "Set", "Weight (kg)", "Reps", "Volume (kg)", "Minutes", "Difficulty", "Note"]];
+  (state.workoutSessions || []).forEach((session) => {
+    session.exercises.forEach((ex) => {
+      if (isCardioExercise(ex)) {
+        rows.push([session.dateKey, session.workoutName, ex.name, "cardio", "", "", "", "", parseCardioMinutes(ex), ex.weight || "", ex.note || ""]);
+      } else if (ex.setLog && ex.setLog.length) {
+        ex.setLog.forEach((s, si) => {
+          const vol = parseFirstNumber(s.weight) * parseFirstNumber(s.reps);
+          rows.push([session.dateKey, session.workoutName, ex.name, "weights", si + 1, s.weight || "", s.reps || "", vol || "", "", "", ex.note || ""]);
+        });
+      } else {
+        const vol = exerciseVolume(ex);
+        rows.push([session.dateKey, session.workoutName, ex.name, "weights", "", ex.weight || "", ex.reps || "", vol || "", "", "", ex.note || ""]);
+      }
+    });
+  });
+  const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bbl-sessions-${dateKey()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function saveSessionNote() {
+  const key = dateKey();
+  const val = ui.sessionNoteInput ? ui.sessionNoteInput.value : "";
+  state.sessionNotes = state.sessionNotes || {};
+  state.sessionNotes[key] = val;
+  saveState();
+}
+
+function renderSessionNote() {
+  if (!ui.sessionNoteInput) return;
+  if (document.activeElement !== ui.sessionNoteInput) {
+    ui.sessionNoteInput.value = state.sessionNotes?.[dateKey()] || "";
+  }
+}
+
 function renderRecordsPage() {
   const today = getRoutineForDate(new Date());
   const weightExercises = today.exercises.filter((e) => !isCardioExercise(e));
@@ -1958,10 +2174,20 @@ function renderRecordsPage() {
       oneRmEntries.forEach(([name, best]) => {
         const row = document.createElement("article");
         row.className = "record-row";
-        row.innerHTML = `
-          <div class="record-row-head"><span>${name}</span><span class="one-rm-badge">1RM</span></div>
-          <p class="muted">${best.oneRm} kg — ${formatSessionDate(best.oneRmDateKey || "")}</p>
-        `;
+        const head = document.createElement("div");
+        head.className = "record-row-head";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = name;
+        const badge = document.createElement("span");
+        badge.className = "one-rm-badge";
+        badge.textContent = "1RM";
+        head.appendChild(nameSpan);
+        head.appendChild(badge);
+        const detail = document.createElement("p");
+        detail.className = "muted";
+        detail.textContent = `${best.oneRm} kg — ${formatSessionDate(best.oneRmDateKey || "")}`;
+        row.appendChild(head);
+        row.appendChild(detail);
         bindExerciseHistoryRow(row, name);
         ui.recordsOneRmList.appendChild(row);
       });
@@ -1986,15 +2212,32 @@ function renderRecordsPage() {
         const best = getPersonalBest(exercise.name);
         const row = document.createElement("article");
         row.className = `record-row${isPr ? " is-pr" : ""}`;
-        row.innerHTML = `
-          <div class="record-row-head">
-            <span>${exercise.name}</span>
-            ${isPr ? '<span class="pr-badge">PR</span>' : ""}
-          </div>
-          <p class="muted">Today: ${formatExerciseInfo(exercise)}</p>
-          <p class="muted">${formatBestLine(best)}</p>
-          ${isPr && best ? `<p class="muted">Beat your best by ${Math.round(exerciseVolume(exercise) - best.volume)} kg volume</p>` : ""}
-        `;
+        const head = document.createElement("div");
+        head.className = "record-row-head";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = exercise.name;
+        head.appendChild(nameSpan);
+        if (isPr) {
+          const badge = document.createElement("span");
+          badge.className = "pr-badge";
+          badge.textContent = "PR";
+          head.appendChild(badge);
+        }
+        const todayLine = document.createElement("p");
+        todayLine.className = "muted";
+        todayLine.textContent = `Today: ${formatExerciseInfo(exercise)}`;
+        const bestLine = document.createElement("p");
+        bestLine.className = "muted";
+        bestLine.textContent = formatBestLine(best);
+        row.appendChild(head);
+        row.appendChild(todayLine);
+        row.appendChild(bestLine);
+        if (isPr && best) {
+          const beatLine = document.createElement("p");
+          beatLine.className = "muted";
+          beatLine.textContent = `Beat your best by ${Math.round(exerciseVolume(exercise) - best.volume)} kg volume`;
+          row.appendChild(beatLine);
+        }
         bindExerciseHistoryRow(row, exercise.name, { skip: isCardioExercise(exercise) });
         ui.recordsTodayList.appendChild(row);
       });
@@ -2018,10 +2261,16 @@ function renderRecordsPage() {
       bestEntries.forEach(([name, best]) => {
         const row = document.createElement("article");
         row.className = "record-row";
-        row.innerHTML = `
-          <div class="record-row-head"><span>${name}</span></div>
-          <p class="muted">${best.weight} kg × ${best.reps} × ${best.sets || "1"} — ${formatSessionDate(best.dateKey)}</p>
-        `;
+        const head = document.createElement("div");
+        head.className = "record-row-head";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = name;
+        head.appendChild(nameSpan);
+        const detail = document.createElement("p");
+        detail.className = "muted";
+        detail.textContent = `${best.weight} kg × ${best.reps} × ${best.sets || "1"} — ${formatSessionDate(best.dateKey)}`;
+        row.appendChild(head);
+        row.appendChild(detail);
         bindExerciseHistoryRow(row, name);
         ui.recordsAllList.appendChild(row);
       });
@@ -2078,7 +2327,6 @@ function renderHomeAndWorkout() {
   }
 
   const todayKey = dateKey();
-  const doneSet = new Set(state.doneByDate[todayKey] || []);
   if (ui.workoutExerciseFilter) {
     ui.workoutExerciseFilter.value = showPrsOnly ? "prs" : "all";
   }
@@ -2148,12 +2396,37 @@ function renderHomeAndWorkout() {
         detail.classList.remove("hidden");
       }
     }
-    checkbox.checked = doneSet.has(id);
-    if (checkbox.checked) node.classList.add("completed");
+
+    const nudge = !isCardioExercise(exercise) ? getOverloadNudge(exercise.name) : null;
+    if (nudge) {
+      const nudgeBadge = document.createElement("span");
+      nudgeBadge.className = "overload-nudge";
+      nudgeBadge.textContent = nudge;
+      node.querySelector(".exercise-title-row").appendChild(nudgeBadge);
+    }
+
+    const allDone = isExerciseCountedForDate(today, todayRoutine, index);
+    checkbox.checked = allDone;
+    if (allDone) node.classList.add("completed");
     checkbox.addEventListener("change", (e) => {
       e.stopPropagation();
       const current = new Set(state.doneByDate[todayKey] || []);
-      if (checkbox.checked) { current.add(id); node.classList.add("completed"); } else { current.delete(id); node.classList.remove("completed"); }
+      if (checkbox.checked) {
+        current.add(id);
+        node.classList.add("completed");
+        state.doneSetsByDate = state.doneSetsByDate || {};
+        state.doneSetsByDate[todayKey] = state.doneSetsByDate[todayKey] || {};
+        const numSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+        const existing = (state.setLogByDate?.[todayKey]?.[id] || []).length;
+        const total = Math.max(numSets, existing);
+        state.doneSetsByDate[todayKey][id] = Array.from({ length: total }, () => true);
+      } else {
+        current.delete(id);
+        node.classList.remove("completed");
+        if (state.doneSetsByDate?.[todayKey]?.[id]) {
+          state.doneSetsByDate[todayKey][id] = state.doneSetsByDate[todayKey][id].map(() => false);
+        }
+      }
       state.doneByDate[todayKey] = [...current];
       saveState();
       renderHomeAndWorkout();
@@ -2168,7 +2441,11 @@ function renderHomeAndWorkout() {
         setExerciseExpanded(node, true);
       });
     });
-    if (todayRoutine.workoutId) bindWorkoutExerciseInputs(node, todayRoutine.workoutId, index);
+    if (!isCardioExercise(exercise)) {
+      buildSetRows(node, todayRoutine, index, exercise, todayKey, todayName);
+    } else if (todayRoutine.workoutId) {
+      bindCardioInputs(node, todayRoutine.workoutId, index);
+    }
     bindCollapsibleExercise(node);
     ui.exerciseList.appendChild(node);
   });
@@ -2179,6 +2456,145 @@ function renderHomeAndWorkout() {
     p.textContent = "No PRs for today’s planned weights. Check You → Records or lower weights in Plan.";
     ui.exerciseList.appendChild(p);
   }
+  renderSessionNote();
+}
+
+function buildSetRows(node, routine, exerciseIndex, exercise, todayKey, dayName) {
+  const exId = `${dayName}-${exerciseIndex}`;
+  const setsList = node.querySelector(".weights-sets-list");
+  const setsFooter = node.querySelector(".weights-sets-footer");
+  if (!setsList) return;
+
+  state.setLogByDate = state.setLogByDate || {};
+  state.setLogByDate[todayKey] = state.setLogByDate[todayKey] || {};
+  state.doneSetsByDate = state.doneSetsByDate || {};
+  state.doneSetsByDate[todayKey] = state.doneSetsByDate[todayKey] || {};
+
+  const targetSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+  const existing = state.setLogByDate[todayKey][exId];
+  if (!existing || existing.length < targetSets) {
+    const base = existing || [];
+    while (base.length < targetSets) {
+      base.push({ weight: exercise.weight || "", reps: exercise.reps || "" });
+    }
+    state.setLogByDate[todayKey][exId] = base;
+  }
+  if (!state.doneSetsByDate[todayKey][exId]) {
+    state.doneSetsByDate[todayKey][exId] = state.setLogByDate[todayKey][exId].map(() => false);
+  }
+
+  function rebuildRows() {
+    setsList.innerHTML = "";
+    const log = state.setLogByDate[todayKey][exId];
+    const done = state.doneSetsByDate[todayKey][exId];
+    log.forEach((setData, si) => {
+      const row = document.createElement("div");
+      row.className = `set-row${done[si] ? " set-done" : ""}`;
+
+      const numEl = document.createElement("span");
+      numEl.className = "set-num";
+      numEl.textContent = `Set ${si + 1}`;
+
+      const wInput = document.createElement("input");
+      wInput.type = "text";
+      wInput.inputMode = "decimal";
+      wInput.placeholder = "kg";
+      wInput.value = setData.weight || "";
+      wInput.addEventListener("click", (e) => e.stopPropagation());
+      const applyW = () => { log[si].weight = wInput.value.trim(); saveState(); refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, log)); };
+      wInput.addEventListener("change", applyW);
+      wInput.addEventListener("blur", applyW);
+
+      const rInput = document.createElement("input");
+      rInput.type = "text";
+      rInput.placeholder = "reps";
+      rInput.value = setData.reps || "";
+      rInput.addEventListener("click", (e) => e.stopPropagation());
+      const applyR = () => { log[si].reps = rInput.value.trim(); saveState(); refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, log)); };
+      rInput.addEventListener("change", applyR);
+      rInput.addEventListener("blur", applyR);
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "set-done-cb";
+      cb.checked = Boolean(done[si]);
+      cb.addEventListener("click", (e) => e.stopPropagation());
+      cb.addEventListener("change", () => {
+        done[si] = cb.checked;
+        row.classList.toggle("set-done", cb.checked);
+        const allDone = done.every(Boolean);
+        const anyDone = done.some(Boolean);
+        const headerCb = node.querySelector(".done-toggle");
+        if (headerCb) {
+          headerCb.checked = allDone;
+          if (allDone) node.classList.add("completed");
+          else node.classList.remove("completed");
+        }
+        const current = new Set(state.doneByDate[todayKey] || []);
+        if (anyDone) current.add(exId); else current.delete(exId);
+        state.doneByDate[todayKey] = [...current];
+        saveState();
+        renderCalendarAndStats();
+        renderRecordsPage();
+        updateOfflineIndicator();
+      });
+
+      row.appendChild(numEl);
+      row.appendChild(wInput);
+      row.appendChild(rInput);
+      row.appendChild(cb);
+      setsList.appendChild(row);
+    });
+  }
+
+  rebuildRows();
+  if (setsFooter) {
+    setsFooter.classList.remove("hidden");
+    const addBtn = setsFooter.querySelector(".sets-add-btn");
+    if (addBtn) {
+      addBtn.onclick = (e) => {
+        e.stopPropagation();
+        const log = state.setLogByDate[todayKey][exId];
+        const done = state.doneSetsByDate[todayKey][exId];
+        const last = log[log.length - 1] || { weight: exercise.weight || "", reps: exercise.reps || "" };
+        log.push({ weight: last.weight, reps: last.reps });
+        done.push(false);
+        saveState();
+        rebuildRows();
+      };
+    }
+  }
+}
+
+function buildExerciseFromLog(planExercise, setLog) {
+  const top = setLog.reduce((best, s) => {
+    return parseFirstNumber(s.weight) >= parseFirstNumber(best.weight) ? s : best;
+  }, setLog[0] || { weight: "", reps: "" });
+  return { ...planExercise, setLog: deepCopy(setLog), weight: top.weight, reps: top.reps, sets: String(setLog.length) };
+}
+
+function bindCardioInputs(node, workoutId, exerciseIndex) {
+  const workout = getWorkoutById(workoutId);
+  if (!workout) return;
+  const exercise = workout.exercises[exerciseIndex];
+  if (!exercise) return;
+  const minutesInput = node.querySelector(".workout-minutes-input");
+  const difficultyInput = node.querySelector(".workout-difficulty-input");
+  if (minutesInput) minutesInput.value = exercise.reps || "";
+  if (difficultyInput) difficultyInput.value = exercise.weight || "";
+  const apply = () => {
+    exercise.reps = minutesInput?.value.trim() || "";
+    exercise.weight = difficultyInput?.value.trim() || "";
+    exercise.sets = "1";
+    normalizeExercise(exercise);
+    saveState();
+    refreshWorkoutExerciseRow(node, exercise);
+    renderRecordsPage();
+  };
+  minutesInput?.addEventListener("change", apply);
+  difficultyInput?.addEventListener("change", apply);
+  minutesInput?.addEventListener("blur", apply);
+  difficultyInput?.addEventListener("blur", apply);
 }
 
 function renderUpcoming() {
@@ -2561,6 +2977,33 @@ function buildEditorItem(workoutId, exercise, index) {
   nameEl.textContent = exercise.name;
   const actions = document.createElement("div");
   actions.className = "editor-item-actions";
+  const upBtn = document.createElement("button");
+  upBtn.type = "button";
+  upBtn.className = "btn ghost";
+  upBtn.textContent = "↑";
+  upBtn.title = "Move up";
+  upBtn.disabled = index === 0;
+  upBtn.addEventListener("click", () => {
+    const workout = getWorkoutById(workoutId);
+    if (!workout || index === 0) return;
+    workout.exercises.splice(index - 1, 0, workout.exercises.splice(index, 1)[0]);
+    saveState();
+    renderAll();
+  });
+  const downBtn = document.createElement("button");
+  downBtn.type = "button";
+  downBtn.className = "btn ghost";
+  downBtn.textContent = "↓";
+  downBtn.title = "Move down";
+  const workout = getWorkoutById(workoutId);
+  downBtn.disabled = !workout || index >= workout.exercises.length - 1;
+  downBtn.addEventListener("click", () => {
+    const w = getWorkoutById(workoutId);
+    if (!w || index >= w.exercises.length - 1) return;
+    w.exercises.splice(index + 1, 0, w.exercises.splice(index, 1)[0]);
+    saveState();
+    renderAll();
+  });
   const duplicateBtn = document.createElement("button");
   duplicateBtn.type = "button";
   duplicateBtn.className = "btn ghost";
@@ -2573,6 +3016,8 @@ function buildEditorItem(workoutId, exercise, index) {
   removeBtn.addEventListener("click", () => {
     if (confirm(`Remove "${exercise.name}" from this workout?`)) deleteExerciseFromWorkout(workoutId, index);
   });
+  actions.appendChild(upBtn);
+  actions.appendChild(downBtn);
   actions.appendChild(duplicateBtn);
   actions.appendChild(removeBtn);
   head.appendChild(nameEl);
@@ -2723,13 +3168,17 @@ function renderTodayWorkoutPicker() {
 
 function renderCalendarAndStats() {
   const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
+  const year = calendarViewYear;
+  const month = calendarViewMonth;
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
   const firstDay = new Date(year, month, 1);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  ui.calendarMonthLabel.textContent = now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const monthLabel = new Date(year, month, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  if (ui.calendarMonthLabel) ui.calendarMonthLabel.textContent = monthLabel;
   ui.calendarGrid.innerHTML = "";
-  for (let i = 0; i < firstDay.getDay(); i += 1) {
+  // Monday-first: 0=Mon…6=Sun. getDay() gives 0=Sun so remap.
+  const firstDow = (firstDay.getDay() + 6) % 7;
+  for (let i = 0; i < firstDow; i += 1) {
     const empty = document.createElement("div");
     empty.className = "calendar-cell empty";
     ui.calendarGrid.appendChild(empty);
@@ -2745,7 +3194,14 @@ function renderCalendarAndStats() {
     const cell = document.createElement("div");
     cell.className = "calendar-cell";
     cell.tabIndex = 0;
-    cell.innerHTML = `<span class="calendar-weekday">${shortWeekdayName(date)}</span><span class="calendar-daynum">${day}</span>`;
+    const wdEl = document.createElement("span");
+    wdEl.className = "calendar-weekday";
+    wdEl.textContent = shortWeekdayName(date);
+    const dnEl = document.createElement("span");
+    dnEl.className = "calendar-daynum";
+    dnEl.textContent = day;
+    cell.appendChild(wdEl);
+    cell.appendChild(dnEl);
     cell.addEventListener("click", () => { ui.pastDateInput.value = key; ui.specificDateInput.value = key; renderSpecificDayOverride(); });
     if (!routine.exercises.length) {
       cell.classList.add("rest");
@@ -2761,10 +3217,18 @@ function renderCalendarAndStats() {
     }
     ui.calendarGrid.appendChild(cell);
   }
-  ui.monthlyAttendanceCounter.textContent = `Gym attendance this month: ${attended}/${workoutDays} workout days`;
-  ui.monthlyKgCounter.textContent = monthlyCardio > 0
-    ? `Total lifted this month: ${monthlyKg} kg · Cardio: ${monthlyCardio} min`
-    : `Total lifted this month: ${monthlyKg} kg`;
+  if (isCurrentMonth) {
+    ui.monthlyAttendanceCounter.textContent = `Gym attendance this month: ${attended}/${workoutDays} workout days`;
+    ui.monthlyKgCounter.textContent = monthlyCardio > 0
+      ? `Total lifted this month: ${monthlyKg} kg · Cardio: ${monthlyCardio} min`
+      : `Total lifted this month: ${monthlyKg} kg`;
+  } else {
+    const label = new Date(year, month, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    ui.monthlyAttendanceCounter.textContent = `${label}: ${attended}/${workoutDays} workout days`;
+    ui.monthlyKgCounter.textContent = monthlyCardio > 0
+      ? `Total lifted: ${monthlyKg} kg · Cardio: ${monthlyCardio} min`
+      : `Total lifted: ${monthlyKg} kg`;
+  }
 }
 
 function completeWorkoutForDate(date) {
@@ -3072,6 +3536,19 @@ function setup() {
   ui.dismissStarterBannerBtn?.addEventListener("click", dismissStarterPlanBanner);
   ui.openPlanEditBtn?.addEventListener("click", () => setPlanEditMode(true));
   ui.closePlanEditBtn?.addEventListener("click", () => setPlanEditMode(false));
+  ui.sessionNoteInput?.addEventListener("input", saveSessionNote);
+  ui.exportJsonBtn?.addEventListener("click", exportJson);
+  ui.exportCsvBtn?.addEventListener("click", exportCsv);
+  ui.calendarPrevBtn?.addEventListener("click", () => {
+    calendarViewMonth -= 1;
+    if (calendarViewMonth < 0) { calendarViewMonth = 11; calendarViewYear -= 1; }
+    renderCalendarAndStats();
+  });
+  ui.calendarNextBtn?.addEventListener("click", () => {
+    calendarViewMonth += 1;
+    if (calendarViewMonth > 11) { calendarViewMonth = 0; calendarViewYear += 1; }
+    renderCalendarAndStats();
+  });
   ui.workoutCompleteDialog?.addEventListener("close", () => {
     if (ui.workoutCompleteDialog.returnValue === "home") navigateToPage("homePage");
   });
