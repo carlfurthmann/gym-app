@@ -332,6 +332,7 @@ function migrateState(parsed) {
   s.sessionNotes = s.sessionNotes || {};
   s.setLogByDate = s.setLogByDate || {};
   s.doneSetsByDate = s.doneSetsByDate || {};
+  s.libraryUpdatedAt = s.libraryUpdatedAt || "2000-01-01T00:00:00.000Z";
   s.workoutLibrary.forEach((w) => w.exercises.forEach(normalizeExercise));
   Object.keys(s.dailyWorkoutOverrides || {}).forEach((key) => {
     const val = s.dailyWorkoutOverrides[key];
@@ -348,7 +349,14 @@ function migrateState(parsed) {
   return s;
 }
 
+let _savedLibraryJson = null;
+
 function saveState(skipCloud) {
+  const libraryJson = JSON.stringify(state.workoutLibrary);
+  if (libraryJson !== _savedLibraryJson) {
+    state.libraryUpdatedAt = new Date().toISOString();
+    _savedLibraryJson = libraryJson;
+  }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateOfflineIndicator();
   if (!skipCloud) scheduleCloudPush();
@@ -369,7 +377,8 @@ function getStatePayload() {
     userSettings: state.userSettings,
     sessionNotes: state.sessionNotes,
     setLogByDate: state.setLogByDate,
-    doneSetsByDate: state.doneSetsByDate
+    doneSetsByDate: state.doneSetsByDate,
+    libraryUpdatedAt: state.libraryUpdatedAt
   };
 }
 
@@ -386,6 +395,8 @@ function applyStatePayload(payload) {
   state.personalBests = migrated.personalBests;
   state.userProfile = migrated.userProfile;
   state.userSettings = migrated.userSettings;
+  state.libraryUpdatedAt = migrated.libraryUpdatedAt;
+  _savedLibraryJson = JSON.stringify(state.workoutLibrary);
   applyUserTheme();
   saveState(true);
 }
