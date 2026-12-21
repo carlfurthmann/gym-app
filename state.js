@@ -367,6 +367,8 @@ function migrateState(parsed) {
 let _savedLibraryJson = null;
 let _savedRotationJson = null;
 let _savedProfileJson = null;
+let _savedSettingsJson = null;
+let _savedScheduleJson = null;
 
 function saveState(skipCloud) {
   const libraryJson = JSON.stringify(state.workoutLibrary);
@@ -383,6 +385,16 @@ function saveState(skipCloud) {
   if (profileJson !== _savedProfileJson) {
     state.profileUpdatedAt = new Date().toISOString();
     _savedProfileJson = profileJson;
+  }
+  const settingsJson = JSON.stringify(state.userSettings);
+  if (settingsJson !== _savedSettingsJson) {
+    state.settingsUpdatedAt = new Date().toISOString();
+    _savedSettingsJson = settingsJson;
+  }
+  const scheduleJson = JSON.stringify(state.weeklyDayConfig);
+  if (scheduleJson !== _savedScheduleJson) {
+    state.scheduleUpdatedAt = new Date().toISOString();
+    _savedScheduleJson = scheduleJson;
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateOfflineIndicator();
@@ -408,7 +420,9 @@ function getStatePayload() {
     dailyExtraExercises: state.dailyExtraExercises,
     libraryUpdatedAt: state.libraryUpdatedAt,
     rotationUpdatedAt: state.rotationUpdatedAt,
-    profileUpdatedAt: state.profileUpdatedAt
+    profileUpdatedAt: state.profileUpdatedAt,
+    settingsUpdatedAt: state.settingsUpdatedAt,
+    scheduleUpdatedAt: state.scheduleUpdatedAt
   };
 }
 
@@ -425,13 +439,20 @@ function applyStatePayload(payload) {
   state.personalBests = migrated.personalBests;
   state.userProfile = migrated.userProfile;
   state.userSettings = migrated.userSettings;
+  state.sessionNotes = migrated.sessionNotes;
+  state.setLogByDate = migrated.setLogByDate;
+  state.doneSetsByDate = migrated.doneSetsByDate;
+  state.dailyExtraExercises = migrated.dailyExtraExercises;
   state.libraryUpdatedAt = migrated.libraryUpdatedAt;
   state.rotationUpdatedAt = migrated.rotationUpdatedAt;
   state.profileUpdatedAt = migrated.profileUpdatedAt;
-  state.dailyExtraExercises = migrated.dailyExtraExercises;
+  state.settingsUpdatedAt = migrated.settingsUpdatedAt;
+  state.scheduleUpdatedAt = migrated.scheduleUpdatedAt;
   _savedLibraryJson = JSON.stringify(state.workoutLibrary);
   _savedRotationJson = JSON.stringify(state.rotationWorkoutIds);
   _savedProfileJson = JSON.stringify(state.userProfile);
+  _savedSettingsJson = JSON.stringify(state.userSettings);
+  _savedScheduleJson = JSON.stringify(state.weeklyDayConfig);
   applyUserTheme();
   saveState(true);
 }

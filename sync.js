@@ -98,29 +98,46 @@ function mergeProgressPayload(local, cloud) {
   return merged;
 }
 
+function mergeByDateKey(localObj, cloudObj) {
+  const merged = { ...(cloudObj || {}) };
+  Object.keys(localObj || {}).forEach((key) => { merged[key] = localObj[key]; });
+  return merged;
+}
+
 function mergeStatePayloads(localPayload, cloudPayload) {
   const local = migrateState(deepCopy(localPayload));
   const cloud = migrateState(deepCopy(cloudPayload));
   const progress = mergeProgressPayload(local, cloud);
-  const localLibraryNewer = (local.libraryUpdatedAt || "") >= (cloud.libraryUpdatedAt || "");
-  const libraryWinner = localLibraryNewer ? local : cloud;
-  const localRotationNewer = (local.rotationUpdatedAt || local.libraryUpdatedAt || "") >= (cloud.rotationUpdatedAt || cloud.libraryUpdatedAt || "");
-  const rotationWinner = localRotationNewer ? local : cloud;
-  const localProfileNewer = (local.profileUpdatedAt || "") >= (cloud.profileUpdatedAt || "");
-  const profileWinner = localProfileNewer ? local : cloud;
+
+  const newer = (a, b) => (a || "") >= (b || "");
+  const libraryWinner = newer(local.libraryUpdatedAt, cloud.libraryUpdatedAt) ? local : cloud;
+  const rotationWinner = newer(local.rotationUpdatedAt || local.libraryUpdatedAt, cloud.rotationUpdatedAt || cloud.libraryUpdatedAt) ? local : cloud;
+  const profileWinner = newer(local.profileUpdatedAt, cloud.profileUpdatedAt) ? local : cloud;
+  const settingsWinner = newer(local.settingsUpdatedAt, cloud.settingsUpdatedAt) ? local : cloud;
+  const scheduleWinner = newer(local.scheduleUpdatedAt || local.libraryUpdatedAt, cloud.scheduleUpdatedAt || cloud.libraryUpdatedAt) ? local : cloud;
+
   return {
     ...local,
     workoutLibrary: libraryWinner.workoutLibrary,
-    rotationWorkoutIds: rotationWinner.rotationWorkoutIds,
-    weeklyDayConfig: libraryWinner.weeklyDayConfig,
     libraryUpdatedAt: libraryWinner.libraryUpdatedAt,
+    rotationWorkoutIds: rotationWinner.rotationWorkoutIds,
     rotationUpdatedAt: rotationWinner.rotationUpdatedAt,
+    weeklyDayConfig: scheduleWinner.weeklyDayConfig,
+    scheduleUpdatedAt: scheduleWinner.scheduleUpdatedAt,
     userProfile: profileWinner.userProfile,
     profileUpdatedAt: profileWinner.profileUpdatedAt,
+    userSettings: settingsWinner.userSettings,
+    settingsUpdatedAt: settingsWinner.settingsUpdatedAt,
     completedByDate: progress.completedByDate,
     doneByDate: progress.doneByDate,
     personalBests: progress.personalBests,
-    workoutSessions: progress.workoutSessions
+    workoutSessions: progress.workoutSessions,
+    setLogByDate: mergeByDateKey(local.setLogByDate, cloud.setLogByDate),
+    doneSetsByDate: mergeByDateKey(local.doneSetsByDate, cloud.doneSetsByDate),
+    sessionNotes: mergeByDateKey(local.sessionNotes, cloud.sessionNotes),
+    dailyExtraExercises: mergeByDateKey(local.dailyExtraExercises, cloud.dailyExtraExercises),
+    dailyWorkoutOverrides: mergeByDateKey(local.dailyWorkoutOverrides, cloud.dailyWorkoutOverrides),
+    weekRestDayOverrides: mergeByDateKey(local.weekRestDayOverrides, cloud.weekRestDayOverrides),
   };
 }
 
