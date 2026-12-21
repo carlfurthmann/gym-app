@@ -103,13 +103,16 @@ function mergeStatePayloads(localPayload, cloudPayload) {
   const cloud = migrateState(deepCopy(cloudPayload));
   const progress = mergeProgressPayload(local, cloud);
   const localLibraryNewer = (local.libraryUpdatedAt || "") >= (cloud.libraryUpdatedAt || "");
-  const winner = localLibraryNewer ? local : cloud;
+  const libraryWinner = localLibraryNewer ? local : cloud;
+  const localRotationNewer = (local.rotationUpdatedAt || local.libraryUpdatedAt || "") >= (cloud.rotationUpdatedAt || cloud.libraryUpdatedAt || "");
+  const rotationWinner = localRotationNewer ? local : cloud;
   return {
     ...local,
-    workoutLibrary: winner.workoutLibrary,
-    rotationWorkoutIds: winner.rotationWorkoutIds,
-    weeklyDayConfig: winner.weeklyDayConfig,
-    libraryUpdatedAt: winner.libraryUpdatedAt,
+    workoutLibrary: libraryWinner.workoutLibrary,
+    rotationWorkoutIds: rotationWinner.rotationWorkoutIds,
+    weeklyDayConfig: libraryWinner.weeklyDayConfig,
+    libraryUpdatedAt: libraryWinner.libraryUpdatedAt,
+    rotationUpdatedAt: rotationWinner.rotationUpdatedAt,
     completedByDate: progress.completedByDate,
     doneByDate: progress.doneByDate,
     personalBests: progress.personalBests,

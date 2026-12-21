@@ -365,12 +365,18 @@ function migrateState(parsed) {
 }
 
 let _savedLibraryJson = null;
+let _savedRotationJson = null;
 
 function saveState(skipCloud) {
   const libraryJson = JSON.stringify(state.workoutLibrary);
   if (libraryJson !== _savedLibraryJson) {
     state.libraryUpdatedAt = new Date().toISOString();
     _savedLibraryJson = libraryJson;
+  }
+  const rotationJson = JSON.stringify(state.rotationWorkoutIds);
+  if (rotationJson !== _savedRotationJson) {
+    state.rotationUpdatedAt = new Date().toISOString();
+    _savedRotationJson = rotationJson;
   }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateOfflineIndicator();
@@ -394,7 +400,8 @@ function getStatePayload() {
     setLogByDate: state.setLogByDate,
     doneSetsByDate: state.doneSetsByDate,
     dailyExtraExercises: state.dailyExtraExercises,
-    libraryUpdatedAt: state.libraryUpdatedAt
+    libraryUpdatedAt: state.libraryUpdatedAt,
+    rotationUpdatedAt: state.rotationUpdatedAt
   };
 }
 
@@ -412,8 +419,10 @@ function applyStatePayload(payload) {
   state.userProfile = migrated.userProfile;
   state.userSettings = migrated.userSettings;
   state.libraryUpdatedAt = migrated.libraryUpdatedAt;
+  state.rotationUpdatedAt = migrated.rotationUpdatedAt;
   state.dailyExtraExercises = migrated.dailyExtraExercises;
   _savedLibraryJson = JSON.stringify(state.workoutLibrary);
+  _savedRotationJson = JSON.stringify(state.rotationWorkoutIds);
   applyUserTheme();
   saveState(true);
 }
