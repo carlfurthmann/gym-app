@@ -292,8 +292,8 @@ function renderVolumeTrendChart() {
     const kgLabel = w.kg >= 1000 ? `${(w.kg / 1000).toFixed(1)}k` : w.kg > 0 ? String(w.kg) : "";
     const sessionLabel = w.sessions > 0 ? `${w.sessions}×` : "";
     const tooltipSummary = hasData
-      ? `${isCurrent ? "This week" : "w/c " + dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`
-      : `${isCurrent ? "This week" : "w/c " + dateLabel}: no workouts`;
+      ? `${isCurrent ? "This week" : dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`
+      : `${isCurrent ? "This week" : dateLabel}: no workouts`;
     return [
       `<rect class="trend-bar" x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}" data-tip="${tooltipSummary}" style="cursor:pointer"></rect>`,
       kgLabel ? `<text x="${cx}" y="${barY - 2}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.9" : "0.55"}">${kgLabel}</text>` : "",
@@ -304,7 +304,7 @@ function renderVolumeTrendChart() {
   ui.volumeTrendChart.innerHTML = `
     <svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" aria-label="Volume last 8 weeks">
       ${parts}
-      <text id="trendTooltip" x="${W / 2}" y="11" text-anchor="middle" font-size="9" fill="var(--gym-primary)" font-weight="600"></text>
+      <text id="trendTooltip" x="${W / 2}" y="11" text-anchor="middle" font-size="7.5" fill="var(--gym-primary)" font-weight="600"></text>
     </svg>`;
 
   const tipEl = ui.volumeTrendChart.querySelector("#trendTooltip");
