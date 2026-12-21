@@ -291,3 +291,26 @@ function clearSpecificDayWorkout() {
   saveState();
   renderAll();
 }
+
+function backfillPastSessions() {
+  const existing = new Set((state.workoutSessions || []).map((s) => s.dateKey));
+  const datesNeeded = Object.keys(state.completedByDate || {}).filter((key) => !existing.has(key));
+  let filled = 0;
+  datesNeeded.forEach((key) => {
+    const date = parseDateInputValue(key);
+    if (!date) return;
+    const routine = getRoutineForDate(date);
+    if (!routine.exercises.length || !routine.workoutId) return;
+    recordWorkoutSession(date, routine);
+    filled++;
+  });
+  if (filled > 0) saveState();
+  const statusEl = document.getElementById("backfillStatus");
+  if (statusEl) {
+    statusEl.textContent = filled > 0
+      ? `Added sessions for ${filled} past workout${filled === 1 ? "" : "s"} using current plan weights.`
+      : "Nothing to backfill — all completed days already have session data.";
+    statusEl.classList.remove("hidden");
+  }
+  if (filled > 0) renderToolsPage();
+}

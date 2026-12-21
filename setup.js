@@ -239,6 +239,7 @@ function setup() {
   ui.resetTodayBtn.addEventListener("click", resetTodayProgress);
   ui.markPastDoneBtn.addEventListener("click", markPastDone);
   ui.unmarkPastDoneBtn.addEventListener("click", unmarkPastDone);
+  document.getElementById("backfillSessionsBtn")?.addEventListener("click", backfillPastSessions);
   ui.restDaySelect.addEventListener("change", handleRestDayChange);
   ui.daySelect.addEventListener("change", renderEditor);
   ui.editWorkoutSelect.addEventListener("change", handleEditWorkoutSelectChange);
