@@ -236,7 +236,12 @@ function computeVolumeHistory(numWeeks) {
   for (let i = numWeeks - 1; i >= 0; i--) {
     const weekStart = new Date(base);
     weekStart.setDate(base.getDate() - i * 7);
-    weeks.push({ weekStart, kg: computeWeekVolumeKg(weekStart) });
+    const kg = computeWeekVolumeKg(weekStart);
+    const sessions = getWeekDates(weekStart).filter((date) => {
+      const key = formatDateKey(date);
+      return state.completedByDate[key] || (state.doneByDate[key] || []).length > 0;
+    }).length;
+    weeks.push({ weekStart, kg, sessions });
   }
   return weeks;
 }

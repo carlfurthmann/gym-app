@@ -248,24 +248,32 @@ function renderVolumeTrendChart() {
   const NUM = 8;
   const weeks = computeVolumeHistory(NUM);
   const max = Math.max(...weeks.map((w) => w.kg), 1);
-  const W = 300, H = 64, PAD = 3;
+  const W = 300, BAR_H = 56, TOP = 16, BOT = 16, PAD = 3;
   const barW = Math.floor((W - PAD * (NUM - 1)) / NUM);
-  const bars = weeks.map((w, i) => {
-    const barH = Math.max(3, Math.round((w.kg / max) * H));
+  const totalH = TOP + BAR_H + BOT;
+
+  const parts = weeks.map((w, i) => {
+    const hasData = w.kg > 0 || w.sessions > 0;
+    const barH = w.kg > 0 ? Math.max(4, Math.round((w.kg / max) * BAR_H)) : (w.sessions > 0 ? 4 : 0);
     const x = i * (barW + PAD);
-    const y = H - barH;
+    const barY = TOP + BAR_H - barH;
+    const cx = x + barW / 2;
     const isCurrent = i === NUM - 1;
-    const label = w.weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const opacity = isCurrent ? "1" : (w.kg > 0 ? "0.45" : "0.15");
-    return `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${label}: ${w.kg.toLocaleString()} kg</title></rect>`;
+    const opacity = isCurrent ? "1" : (hasData ? "0.5" : "0.12");
+    const dateLabel = w.weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const kgLabel = w.kg >= 1000 ? `${(w.kg / 1000).toFixed(1)}k` : w.kg > 0 ? String(w.kg) : "";
+    const sessionLabel = w.sessions > 0 ? `${w.sessions}×` : "";
+    const tooltipText = `${dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`;
+    return [
+      barH > 0 ? `<rect x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${tooltipText}</title></rect>` : "",
+      kgLabel ? `<text x="${cx}" y="${barY - 2}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.9" : "0.55"}">${kgLabel}</text>` : "",
+      sessionLabel ? `<text x="${cx}" y="${TOP + BAR_H + 12}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.75" : "0.4"}">${sessionLabel}</text>` : "",
+    ].join("");
   }).join("");
-  const firstLabel = weeks[0].weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const lastLabel = "Now";
+
   ui.volumeTrendChart.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H + 14}" xmlns="http://www.w3.org/2000/svg" aria-label="Volume last 8 weeks">
-      ${bars}
-      <text x="0" y="${H + 12}" fill="var(--gym-text)" font-size="9" opacity="0.5">${firstLabel}</text>
-      <text x="${W}" y="${H + 12}" fill="var(--gym-text)" font-size="9" opacity="0.9" text-anchor="end">${lastLabel}</text>
+    <svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" aria-label="Volume last 8 weeks">
+      ${parts}
     </svg>`;
 }
 
