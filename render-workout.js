@@ -276,7 +276,7 @@ function renderVolumeTrendChart() {
   const NUM = 8;
   const weeks = computeVolumeHistory(NUM);
   const max = Math.max(...weeks.map((w) => w.kg), 1);
-  const W = 300, BAR_H = 56, TOP = 16, BOT = 16, PAD = 3;
+  const W = 300, BAR_H = 56, TOP = 26, BOT = 16, PAD = 3;
   const barW = Math.floor((W - PAD * (NUM - 1)) / NUM);
   const totalH = TOP + BAR_H + BOT;
 
@@ -291,11 +291,11 @@ function renderVolumeTrendChart() {
     const dateLabel = w.weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     const kgLabel = w.kg >= 1000 ? `${(w.kg / 1000).toFixed(1)}k` : w.kg > 0 ? String(w.kg) : "";
     const sessionLabel = w.sessions > 0 ? `${w.sessions}×` : "";
-    const tooltipText = hasData
-      ? `${dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`
-      : `${dateLabel}: no workouts`;
+    const tooltipSummary = hasData
+      ? `${isCurrent ? "This week" : "w/c " + dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`
+      : `${isCurrent ? "This week" : "w/c " + dateLabel}: no workouts`;
     return [
-      `<rect x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${tooltipText}</title></rect>`,
+      `<rect class="trend-bar" x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}" data-tip="${tooltipSummary}" style="cursor:pointer"></rect>`,
       kgLabel ? `<text x="${cx}" y="${barY - 2}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.9" : "0.55"}">${kgLabel}</text>` : "",
       sessionLabel ? `<text x="${cx}" y="${TOP + BAR_H + 12}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.75" : "0.4"}">${sessionLabel}</text>` : "",
     ].join("");
@@ -304,7 +304,17 @@ function renderVolumeTrendChart() {
   ui.volumeTrendChart.innerHTML = `
     <svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" aria-label="Volume last 8 weeks">
       ${parts}
+      <text id="trendTooltip" x="${W / 2}" y="11" text-anchor="middle" font-size="9" fill="var(--gym-primary)" font-weight="600"></text>
     </svg>`;
+
+  const tipEl = ui.volumeTrendChart.querySelector("#trendTooltip");
+  ui.volumeTrendChart.querySelectorAll(".trend-bar").forEach((bar) => {
+    const show = () => { if (tipEl) tipEl.textContent = bar.dataset.tip; };
+    const hide = () => { if (tipEl) tipEl.textContent = ""; };
+    bar.addEventListener("mouseenter", show);
+    bar.addEventListener("mouseleave", hide);
+    bar.addEventListener("click", (e) => { e.stopPropagation(); show(); });
+  });
 }
 
 function quickAddExerciseToday(payload) {

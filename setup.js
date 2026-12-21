@@ -161,6 +161,7 @@ const ui = {
   quickAddExerciseBtn: document.getElementById("quickAddExerciseBtn"),
   quickAddExerciseForm: document.getElementById("quickAddExerciseForm"),
   quickAddCancelBtn: document.getElementById("quickAddCancelBtn"),
+  quickAddToPlanBtn: document.getElementById("quickAddToPlanBtn"),
   quickAddName: document.getElementById("quickAddName"),
   quickAddWeight: document.getElementById("quickAddWeight"),
   quickAddReps: document.getElementById("quickAddReps"),
@@ -362,6 +363,31 @@ function setup() {
     });
     ui.quickAddExerciseForm.classList.add("hidden");
     ui.quickAddExerciseForm.reset();
+  });
+  ui.quickAddToPlanBtn?.addEventListener("click", () => {
+    const name = ui.quickAddName.value.trim();
+    if (!name) return;
+    const routine = getRoutineForDate(new Date());
+    const workout = getWorkoutById(routine.workoutId);
+    if (!workout) { alert("No workout is assigned for today — add this exercise in Plan → Edit workouts."); return; }
+    const payload = {
+      name,
+      weight: ui.quickAddWeight.value.trim() || "",
+      reps: ui.quickAddReps.value.trim() || "",
+      sets: ui.quickAddSets.value.trim() || "1",
+      kind: "weights",
+      note: "",
+      warmupWeight: "",
+      warmupReps: "",
+      warmupSets: "",
+      oneRm: ""
+    };
+    normalizeExercise(payload);
+    workout.exercises.push(payload);
+    saveState();
+    ui.quickAddExerciseForm.classList.add("hidden");
+    ui.quickAddExerciseForm.reset();
+    renderAll();
   });
   setHomeStatsExpanded(homeStatsExpanded);
   renderAll();
