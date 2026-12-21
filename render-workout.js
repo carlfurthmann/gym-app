@@ -216,30 +216,40 @@ function renderBodyWeightHistory() {
   }
   ui.bwChartContainer.classList.remove("hidden");
   const width = 320;
-  const height = 120;
-  const padX = 24;
+  const padX = 32;
   const padY = 16;
+  const padBot = 20;
+  const height = 140;
   const values = history.map((e) => e.kg);
   const max = Math.max(...values);
-  const min = Math.min(...values);
-  const range = Math.max(max - min, 0.5);
+  const yMax = Math.ceil(max / 10) * 10;
   const plotW = width - padX * 2;
-  const plotH = height - padY * 2;
+  const plotH = height - padY - padBot;
   const coords = history.map((e, i) => ({
     x: padX + (history.length === 1 ? plotW / 2 : (i / (history.length - 1)) * plotW),
-    y: padY + plotH - ((e.kg - min) / range) * plotH,
+    y: padY + plotH - (e.kg / yMax) * plotH,
     e
   }));
   const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-  const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--primary)" />`).join("");
+  const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--gym-primary)" />`).join("");
+  const dateLabel = (idx) => {
+    const c = coords[idx];
+    const anchor = idx === 0 ? "start" : idx === history.length - 1 ? "end" : "middle";
+    const label = history[idx].date ? history[idx].date.slice(5).replace("-", "/") : "";
+    return `<text x="${c.x.toFixed(1)}" y="${height - 4}" text-anchor="${anchor}" font-size="8" fill="var(--gym-text-muted, #888)">${label}</text>`;
+  };
+  const dateLabels = [dateLabel(0)];
+  if (history.length > 2) dateLabels.push(dateLabel(Math.floor((history.length - 1) / 2)));
+  dateLabels.push(dateLabel(history.length - 1));
   ui.bwChart.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="var(--border)" stroke-width="1" />
-      <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${height - padY}" stroke="var(--border)" stroke-width="1" />
-      <polyline points="${polyline}" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+      <line x1="${padX}" y1="${padY + plotH}" x2="${width - padX}" y2="${padY + plotH}" stroke="var(--border)" stroke-width="1" />
+      <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${padY + plotH}" stroke="var(--border)" stroke-width="1" />
+      <polyline points="${polyline}" fill="none" stroke="var(--gym-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
       ${dots}
-      <text x="${padX}" y="${padY - 3}" fill="var(--muted)" font-size="9">${max} kg</text>
-      <text x="${padX}" y="${height - padY + 12}" fill="var(--muted)" font-size="9">${min} kg</text>
+      <text x="${padX - 2}" y="${padY - 3}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">${yMax}</text>
+      <text x="${padX - 2}" y="${padY + plotH + 4}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">0</text>
+      ${dateLabels.join("")}
     </svg>`;
 }
 
