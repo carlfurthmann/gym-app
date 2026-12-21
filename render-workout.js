@@ -217,21 +217,26 @@ function renderBodyWeightHistory() {
   ui.bwChartContainer.classList.remove("hidden");
   const width = 320;
   const padX = 32;
-  const padY = 16;
+  const padY = 24;
   const padBot = 20;
-  const height = 140;
+  const height = 150;
   const values = history.map((e) => e.kg);
+  const min = Math.min(...values);
   const max = Math.max(...values);
-  const yMax = Math.ceil(max / 10) * 10;
+  const yMin = Math.max(0, Math.floor((min - 20) / 5) * 5);
+  const yMax = Math.ceil((max + 5) / 5) * 5;
+  const range = yMax - yMin;
   const plotW = width - padX * 2;
   const plotH = height - padY - padBot;
   const coords = history.map((e, i) => ({
     x: padX + (history.length === 1 ? plotW / 2 : (i / (history.length - 1)) * plotW),
-    y: padY + plotH - (e.kg / yMax) * plotH,
+    y: padY + plotH - ((e.kg - yMin) / range) * plotH,
     e
   }));
   const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
-  const dots = coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="var(--gym-primary)" />`).join("");
+  const dots = coords.map((c, i) =>
+    `<circle class="bw-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="var(--gym-primary)" data-kg="${c.e.kg}" data-date="${c.e.date || ""}" style="cursor:pointer" />`
+  ).join("");
   const dateLabel = (idx) => {
     const c = coords[idx];
     const anchor = idx === 0 ? "start" : idx === history.length - 1 ? "end" : "middle";
@@ -247,10 +252,23 @@ function renderBodyWeightHistory() {
       <line x1="${padX}" y1="${padY}" x2="${padX}" y2="${padY + plotH}" stroke="var(--border)" stroke-width="1" />
       <polyline points="${polyline}" fill="none" stroke="var(--gym-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
       ${dots}
-      <text x="${padX - 2}" y="${padY - 3}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">${yMax}</text>
-      <text x="${padX - 2}" y="${padY + plotH + 4}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">0</text>
+      <text x="${padX - 2}" y="${padY - 3}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">${yMax} kg</text>
+      <text x="${padX - 2}" y="${padY + plotH + 4}" text-anchor="end" fill="var(--gym-text-muted, #888)" font-size="9">${yMin} kg</text>
       ${dateLabels.join("")}
+      <text id="bwDotTooltip" x="${width / 2}" y="${padY - 6}" text-anchor="middle" font-size="10" fill="var(--gym-primary)" font-weight="600"></text>
     </svg>`;
+  const tooltipEl = ui.bwChart.querySelector("#bwDotTooltip");
+  ui.bwChart.querySelectorAll(".bw-dot").forEach((dot) => {
+    const show = () => {
+      if (!tooltipEl) return;
+      const date = dot.dataset.date ? dot.dataset.date.slice(5).replace("-", "/") : "";
+      tooltipEl.textContent = `${dot.dataset.kg} kg${date ? " · " + date : ""}`;
+    };
+    const hide = () => { if (tooltipEl) tooltipEl.textContent = ""; };
+    dot.addEventListener("mouseenter", show);
+    dot.addEventListener("mouseleave", hide);
+    dot.addEventListener("click", (e) => { e.stopPropagation(); show(); });
+  });
 }
 
 function renderVolumeTrendChart() {
