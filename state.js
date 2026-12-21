@@ -168,15 +168,19 @@ function showAppNotification(title, body, tag) {
 function updateNotificationUI() {
   const supported = notificationsSupported();
   const perm = supported ? Notification.permission : "unsupported";
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   if (ui.notificationPermissionHint) {
-    if (!supported) {
+    if (!supported && isIOS && !isStandalone) {
+      ui.notificationPermissionHint.textContent = "To enable notifications on iPhone: tap the Share button in Safari (the box with an arrow), then tap \"Add to Home Screen\". Open the app from your home screen and come back here — the Allow notifications button will appear.";
+    } else if (!supported) {
       ui.notificationPermissionHint.textContent = "Notifications are not supported in this browser.";
     } else if (perm === "granted") {
-      ui.notificationPermissionHint.textContent = "Notifications allowed. The reminder fires when the app is open or running in a background tab at your chosen time — it won't wake up a closed app.";
+      ui.notificationPermissionHint.textContent = "Notifications allowed. The reminder fires when the app is open or in a background tab at your chosen time — it won't wake up a closed app.";
     } else if (perm === "denied") {
-      ui.notificationPermissionHint.textContent = "Notifications are blocked. Go to your browser or phone Settings, find BBL or the browser, and re-enable notifications there.";
+      ui.notificationPermissionHint.textContent = "Notifications are blocked. Go to Settings → BBL (or your browser) and re-enable notifications there.";
     } else {
-      ui.notificationPermissionHint.textContent = "Tap Allow notifications below, then enable the reminder. On iPhone, install the app to your home screen first (Share → Add to Home Screen).";
+      ui.notificationPermissionHint.textContent = "Tap Allow notifications below, then turn on the creatine reminder.";
     }
   }
   if (ui.enableNotificationsBtn) {
