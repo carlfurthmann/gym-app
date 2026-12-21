@@ -254,18 +254,20 @@ function renderVolumeTrendChart() {
 
   const parts = weeks.map((w, i) => {
     const hasData = w.kg > 0 || w.sessions > 0;
-    const barH = w.kg > 0 ? Math.max(4, Math.round((w.kg / max) * BAR_H)) : (w.sessions > 0 ? 4 : 0);
+    const barH = w.kg > 0 ? Math.max(4, Math.round((w.kg / max) * BAR_H)) : 4;
     const x = i * (barW + PAD);
     const barY = TOP + BAR_H - barH;
     const cx = x + barW / 2;
     const isCurrent = i === NUM - 1;
-    const opacity = isCurrent ? "1" : (hasData ? "0.5" : "0.12");
+    const opacity = isCurrent ? "1" : (hasData ? "0.5" : "0.13");
     const dateLabel = w.weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     const kgLabel = w.kg >= 1000 ? `${(w.kg / 1000).toFixed(1)}k` : w.kg > 0 ? String(w.kg) : "";
     const sessionLabel = w.sessions > 0 ? `${w.sessions}×` : "";
-    const tooltipText = `${dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`;
+    const tooltipText = hasData
+      ? `${dateLabel}: ${w.kg.toLocaleString()} kg · ${w.sessions} session${w.sessions !== 1 ? "s" : ""}`
+      : `${dateLabel}: no workouts`;
     return [
-      barH > 0 ? `<rect x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${tooltipText}</title></rect>` : "",
+      `<rect x="${x}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${tooltipText}</title></rect>`,
       kgLabel ? `<text x="${cx}" y="${barY - 2}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.9" : "0.55"}">${kgLabel}</text>` : "",
       sessionLabel ? `<text x="${cx}" y="${TOP + BAR_H + 12}" text-anchor="middle" font-size="8" fill="var(--gym-text)" opacity="${isCurrent ? "0.75" : "0.4"}">${sessionLabel}</text>` : "",
     ].join("");
