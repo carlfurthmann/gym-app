@@ -524,7 +524,6 @@ function renderHomeAndWorkout() {
   ui.routineSubtitle.textContent = todayRoutine.focus;
   renderWeeklySummary();
   renderVolumeTrendChart();
-  renderBodyWeightHistory();
   renderWorkoutHistory(todayRoutine);
   ui.exerciseList.innerHTML = "";
   if (!todayRoutine.exercises.length) {

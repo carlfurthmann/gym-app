@@ -487,6 +487,7 @@ function renderProfilePage() {
   updateProfileAvatar();
   if (ui.profileDisplayName && document.activeElement !== ui.profileDisplayName) ui.profileDisplayName.value = profile.displayName || "";
   if (ui.profileBodyWeight && document.activeElement !== ui.profileBodyWeight) ui.profileBodyWeight.value = profile.bodyWeightKg || "";
+  renderBodyWeightHistory();
   if (ui.autoProgressionToggle) ui.autoProgressionToggle.checked = Boolean(state.userSettings?.autoProgressionEnabled);
   if (ui.darkModeToggle) ui.darkModeToggle.checked = Boolean(state.userSettings?.darkMode);
   if (ui.liquidBackgroundToggle) ui.liquidBackgroundToggle.checked = Boolean(state.userSettings?.liquidBackground);
