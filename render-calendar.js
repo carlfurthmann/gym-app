@@ -126,6 +126,7 @@ function resetTodayProgress() {
   delete state.completedByDate[key];
   state.doneByDate[key] = [];
   if (state.doneSetsByDate) delete state.doneSetsByDate[key];
+  if (state.workoutSessions) state.workoutSessions = state.workoutSessions.filter((s) => s.dateKey !== key);
   saveState();
   renderAll();
 }
@@ -143,6 +144,7 @@ function unmarkPastDone() {
   delete state.completedByDate[key];
   state.doneByDate[key] = [];
   if (state.doneSetsByDate) delete state.doneSetsByDate[key];
+  if (state.workoutSessions) state.workoutSessions = state.workoutSessions.filter((s) => s.dateKey !== key);
   saveState();
   renderAll();
 }
