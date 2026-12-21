@@ -124,6 +124,7 @@ const ui = {
   profileSummaryLine: document.getElementById("profileSummaryLine"),
   profileDisplayName: document.getElementById("profileDisplayName"),
   profileBodyWeight: document.getElementById("profileBodyWeight"),
+  resetBwHistoryBtn: document.getElementById("resetBwHistoryBtn"),
   homeEyebrow: document.getElementById("homeEyebrow"),
   bodyWeightTile: document.getElementById("bodyWeightTile"),
   bodyWeightCounter: document.getElementById("bodyWeightCounter"),
@@ -247,6 +248,11 @@ function setup() {
   ui.clearDayWorkoutBtn.addEventListener("click", clearSpecificDayWorkout);
   ui.specificDateInput.addEventListener("change", renderSpecificDayOverride);
   ui.saveProfileBtn?.addEventListener("click", saveUserProfile);
+  ui.resetBwHistoryBtn?.addEventListener("click", () => {
+    if (state.userProfile) state.userProfile.bodyWeightHistory = [];
+    saveState();
+    renderProfilePage();
+  });
   ui.autoProgressionToggle?.addEventListener("change", () => {
     state.userSettings.autoProgressionEnabled = ui.autoProgressionToggle.checked;
     saveState();
