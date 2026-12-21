@@ -148,8 +148,17 @@ function getCreatineReminderSettings() {
 
 function showAppNotification(title, body, tag) {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
+  const opts = { body, tag: tag || "bbl-reminder" };
+  if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.ready
+      .then((reg) => reg.showNotification(title, opts))
+      .catch(() => {
+        try { new Notification(title, opts); } catch { /* silent */ }
+      });
+    return true;
+  }
   try {
-    new Notification(title, { body, tag: tag || "bbl-reminder" });
+    new Notification(title, opts);
     return true;
   } catch {
     return false;
@@ -163,11 +172,11 @@ function updateNotificationUI() {
     if (!supported) {
       ui.notificationPermissionHint.textContent = "Notifications are not supported in this browser.";
     } else if (perm === "granted") {
-      ui.notificationPermissionHint.textContent = "Notifications allowed — reminders fire while this device has the app open around your chosen time.";
+      ui.notificationPermissionHint.textContent = "Notifications allowed. The reminder fires when the app is open or running in a background tab at your chosen time — it won't wake up a closed app.";
     } else if (perm === "denied") {
-      ui.notificationPermissionHint.textContent = "Notifications blocked. Enable them in your browser or phone settings for BBL.";
+      ui.notificationPermissionHint.textContent = "Notifications are blocked. Go to your browser or phone Settings, find BBL or the browser, and re-enable notifications there.";
     } else {
-      ui.notificationPermissionHint.textContent = "Tap Allow notifications, then turn on creatine reminder. Works best with the app open or in a background tab.";
+      ui.notificationPermissionHint.textContent = "Tap Allow notifications below, then enable the reminder. On iPhone, install the app to your home screen first (Share → Add to Home Screen).";
     }
   }
   if (ui.enableNotificationsBtn) {

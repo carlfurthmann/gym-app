@@ -269,9 +269,16 @@ function setup() {
   });
   ui.creatineReminderTime?.addEventListener("change", saveCreatineReminderSettings);
   ui.testNotificationBtn?.addEventListener("click", () => {
-    if (!showAppNotification("BBL test", "Notifications are working.", "bbl-test")) {
-      alert("Allow notifications first.");
+    if (!notificationsSupported()) {
+      alert("Your browser does not support notifications.");
+      return;
     }
+    if (Notification.permission !== "granted") {
+      alert("Notifications are not allowed yet — tap Allow notifications first.");
+      return;
+    }
+    showAppNotification("BBL test", "Notifications are working.", "bbl-test");
+    setSyncStatus("Test notification sent — check your notification tray. If nothing appeared, check your phone/browser settings for BBL and make sure notifications aren't silenced.");
   });
   ui.workoutExerciseFilter?.addEventListener("change", () => {
     showPrsOnly = ui.workoutExerciseFilter.value === "prs";
