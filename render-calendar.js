@@ -125,6 +125,7 @@ function resetTodayProgress() {
   const key = dateKey();
   delete state.completedByDate[key];
   state.doneByDate[key] = [];
+  if (state.doneSetsByDate) delete state.doneSetsByDate[key];
   saveState();
   renderAll();
 }
@@ -141,6 +142,7 @@ function unmarkPastDone() {
   const key = ui.pastDateInput.value;
   delete state.completedByDate[key];
   state.doneByDate[key] = [];
+  if (state.doneSetsByDate) delete state.doneSetsByDate[key];
   saveState();
   renderAll();
 }
