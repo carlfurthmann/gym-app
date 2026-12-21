@@ -1,4 +1,7 @@
-function getRestDayForWeek(date) { return state.weekRestDayOverrides[weekKey(date)] || DEFAULT_REST_DAY; }
+function getRestDayForWeek(date) {
+  const globalDefault = state.userSettings?.defaultRestDay ?? DEFAULT_REST_DAY;
+  return state.weekRestDayOverrides[weekKey(date)] || globalDefault;
+}
 
 function getWeekRestDayOverride(date) {
   return state.weekRestDayOverrides[weekKey(date)] || null;
@@ -49,6 +52,10 @@ function buildWeekAssignments(date) {
       return;
     }
     const mode = getDayScheduleValue(day);
+    if (mode === "none") {
+      plan[day] = { focus: "Rest", exercises: [], workoutId: null };
+      return;
+    }
     if (mode === "workout") {
       const workout = getWorkoutById(state.weeklyDayConfig[day].workoutId);
       plan[day] = routineFromWorkout(workout);

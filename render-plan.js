@@ -93,6 +93,7 @@ function scheduleSelectValue(dayName) {
   const cfg = state.weeklyDayConfig[dayName];
   if (!cfg || !cfg.mode || cfg.mode === SCHEDULE_ROTATE) return SCHEDULE_ROTATE;
   if (cfg.mode === SCHEDULE_REST) return SCHEDULE_REST;
+  if (cfg.mode === "none") return "none";
   if (cfg.mode === "workout" && cfg.workoutId) return `workout:${cfg.workoutId}`;
   return SCHEDULE_ROTATE;
 }
@@ -108,6 +109,7 @@ function dayAssignmentLabel(dayName, weekPlan) {
       ? `Rest (this week — moved from ${DEFAULT_REST_DAY})`
       : "Rest (weekly rest day)";
   }
+  if (mode === "none") return "Off — not scheduled";
   if (!routine || routine.focus === "Rest") return "Rest";
   if (mode === SCHEDULE_ROTATE) return `Auto → ${routine.focus}`;
   if (mode === "workout") return `Fixed → ${routine.focus}`;
@@ -140,6 +142,10 @@ function renderWeeklySchedule() {
     rest.value = SCHEDULE_REST;
     rest.textContent = "Rest";
     select.appendChild(rest);
+    const noneOpt = document.createElement("option");
+    noneOpt.value = "none";
+    noneOpt.textContent = "None (off)";
+    select.appendChild(noneOpt);
     workoutOptions().forEach(({ id, name }) => {
       const option = document.createElement("option");
       option.value = `workout:${id}`;
@@ -154,6 +160,7 @@ function renderWeeklySchedule() {
       const val = select.value;
       if (val === SCHEDULE_ROTATE) delete state.weeklyDayConfig[day];
       else if (val === SCHEDULE_REST) state.weeklyDayConfig[day] = { mode: SCHEDULE_REST };
+      else if (val === "none") state.weeklyDayConfig[day] = { mode: "none" };
       else if (val.startsWith("workout:")) state.weeklyDayConfig[day] = { mode: "workout", workoutId: val.slice(8) };
       saveState();
       renderWeeklySchedule();
@@ -175,6 +182,10 @@ function renderPlanPage() {
   ui.daySelect.innerHTML = "";
   ui.restDaySelect.innerHTML = "";
   ui.editWorkoutSelect.innerHTML = "";
+  const noneRestOpt = document.createElement("option");
+  noneRestOpt.value = "none";
+  noneRestOpt.textContent = "None (no rest day)";
+  ui.restDaySelect.appendChild(noneRestOpt);
   WEEK_DAYS.forEach((day) => {
     const a = document.createElement("option");
     a.value = day;

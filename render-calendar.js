@@ -146,15 +146,16 @@ function unmarkPastDone() {
 }
 
 function handleRestDayChange() {
-  const wk = weekKey(new Date());
   const newRest = ui.restDaySelect.value;
-  if (newRest === DEFAULT_REST_DAY) {
-    delete state.weekRestDayOverrides[wk];
-  } else {
-    state.weekRestDayOverrides[wk] = newRest;
-    if (state.weeklyDayConfig[DEFAULT_REST_DAY]?.mode === SCHEDULE_REST) {
-      delete state.weeklyDayConfig[DEFAULT_REST_DAY];
-    }
+  state.userSettings = state.userSettings || {};
+  state.userSettings.defaultRestDay = newRest === DEFAULT_REST_DAY ? undefined : newRest;
+  if (state.userSettings.defaultRestDay === undefined) delete state.userSettings.defaultRestDay;
+  // Clear any per-week override so the new global default takes effect immediately
+  const wk = weekKey(new Date());
+  delete state.weekRestDayOverrides[wk];
+  // If the old default rest day was pinned as Rest in the weekly schedule, unpin it
+  if (newRest !== DEFAULT_REST_DAY && state.weeklyDayConfig[DEFAULT_REST_DAY]?.mode === SCHEDULE_REST) {
+    delete state.weeklyDayConfig[DEFAULT_REST_DAY];
   }
   saveState();
   renderAll();
