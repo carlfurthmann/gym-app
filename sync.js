@@ -106,6 +106,8 @@ function mergeStatePayloads(localPayload, cloudPayload) {
   const libraryWinner = localLibraryNewer ? local : cloud;
   const localRotationNewer = (local.rotationUpdatedAt || local.libraryUpdatedAt || "") >= (cloud.rotationUpdatedAt || cloud.libraryUpdatedAt || "");
   const rotationWinner = localRotationNewer ? local : cloud;
+  const localProfileNewer = (local.profileUpdatedAt || "") >= (cloud.profileUpdatedAt || "");
+  const profileWinner = localProfileNewer ? local : cloud;
   return {
     ...local,
     workoutLibrary: libraryWinner.workoutLibrary,
@@ -113,6 +115,8 @@ function mergeStatePayloads(localPayload, cloudPayload) {
     weeklyDayConfig: libraryWinner.weeklyDayConfig,
     libraryUpdatedAt: libraryWinner.libraryUpdatedAt,
     rotationUpdatedAt: rotationWinner.rotationUpdatedAt,
+    userProfile: profileWinner.userProfile,
+    profileUpdatedAt: profileWinner.profileUpdatedAt,
     completedByDate: progress.completedByDate,
     doneByDate: progress.doneByDate,
     personalBests: progress.personalBests,
