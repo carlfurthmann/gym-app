@@ -102,6 +102,7 @@ function completeWorkoutForDate(date) {
   recordWorkoutSession(date, routine);
   const prCount = routine.exercises.filter((e) => !isCardioExercise(e) && checkIsPR(e)).length;
   updatePersonalBestsFromExercises(routine.exercises, key);
+  applyAutoProgression(date, routine);
   saveState();
   const isToday = key === dateKey();
   if (isToday) {

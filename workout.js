@@ -122,6 +122,26 @@ function recordWorkoutSession(date, routine) {
   if (state.workoutSessions.length > 120) state.workoutSessions = state.workoutSessions.slice(0, 120);
 }
 
+function applyAutoProgression(date, routine) {
+  if (!state.userSettings?.autoProgressionEnabled) return;
+  if (!routine.workoutId) return;
+  const workout = getWorkoutById(routine.workoutId);
+  if (!workout) return;
+  const key = formatDateKey(date);
+  const dayName = dayNameFromDate(date);
+  workout.exercises.forEach((exercise, idx) => {
+    if (isCardioExercise(exercise)) return;
+    const inc = parseFirstNumber(exercise.progressionIncrement);
+    if (inc <= 0) return;
+    const exId = `${dayName}-${idx}`;
+    const done = state.completedByDate[key] || (state.doneByDate[key] || []).includes(exId);
+    if (!done) return;
+    const current = parseFirstNumber(exercise.weight);
+    if (current <= 0) return;
+    exercise.weight = String(Math.round((current + inc) * 4) / 4);
+  });
+}
+
 function findLastSessionForWorkout(workoutId) {
   return (state.workoutSessions || []).find((s) => s.workoutId === workoutId) || null;
 }

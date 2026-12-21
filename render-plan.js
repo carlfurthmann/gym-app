@@ -512,6 +512,17 @@ function buildEditorItem(workoutId, exercise, index) {
   node.appendChild(noteLab);
 
   if (!isCardio()) {
+    const progLab = document.createElement("label");
+    progLab.textContent = "Add per session (kg)";
+    const progInput = document.createElement("input");
+    progInput.type = "text";
+    progInput.inputMode = "decimal";
+    progInput.placeholder = "e.g. 2.5 — blank = off";
+    progInput.value = exercise.progressionIncrement || "";
+    bindEditorInput(progInput, workoutId, index, "progressionIncrement");
+    progLab.appendChild(progInput);
+    node.appendChild(progLab);
+
     const oneRmLab = document.createElement("label");
     oneRmLab.textContent = "1 rep max (kg)";
     const oneRmInput = document.createElement("input");

@@ -30,6 +30,7 @@ function normalizeExercise(exercise) {
   if (exercise.warmupReps === undefined) exercise.warmupReps = "";
   if (exercise.warmupSets === undefined) exercise.warmupSets = "";
   if (exercise.oneRm === undefined) exercise.oneRm = "";
+  if (exercise.progressionIncrement === undefined) exercise.progressionIncrement = "";
 }
 
 function normalizeExercises(exercises) {

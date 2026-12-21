@@ -321,6 +321,7 @@ function migrateState(parsed) {
     liquidBackground: s.userSettings?.liquidBackground !== undefined ? Boolean(s.userSettings.liquidBackground) : defaultLiquidBg,
     starterPlanApplied: Boolean(s.userSettings?.starterPlanApplied),
     starterPlanBanner: s.userSettings?.starterPlanBanner !== undefined ? Boolean(s.userSettings.starterPlanBanner) : false,
+    autoProgressionEnabled: Boolean(s.userSettings?.autoProgressionEnabled),
     reminders: {
       creatine: {
         enabled: Boolean(creatineReminder.enabled),
@@ -476,6 +477,7 @@ function renderProfilePage() {
   if (ui.profileBodyWeight && document.activeElement !== ui.profileBodyWeight) ui.profileBodyWeight.value = profile.bodyWeightKg || "";
   if (ui.profileAge && document.activeElement !== ui.profileAge) ui.profileAge.value = profile.age || "";
   renderBodyWeightHistory();
+  if (ui.autoProgressionToggle) ui.autoProgressionToggle.checked = Boolean(state.userSettings?.autoProgressionEnabled);
   if (ui.darkModeToggle) ui.darkModeToggle.checked = Boolean(state.userSettings?.darkMode);
   if (ui.liquidBackgroundToggle) ui.liquidBackgroundToggle.checked = Boolean(state.userSettings?.liquidBackground);
   updateLiquidBackgroundHint(window.matchMedia("(prefers-reduced-motion: reduce)").matches);

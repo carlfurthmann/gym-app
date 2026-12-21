@@ -127,6 +127,7 @@ const ui = {
   profileBodyWeight: document.getElementById("profileBodyWeight"),
   profileAge: document.getElementById("profileAge"),
   saveProfileBtn: document.getElementById("saveProfileBtn"),
+  autoProgressionToggle: document.getElementById("autoProgressionToggle"),
   darkModeToggle: document.getElementById("darkModeToggle"),
   liquidBackgroundToggle: document.getElementById("liquidBackgroundToggle"),
   liquidBackgroundHint: document.getElementById("liquidBackgroundHint"),
@@ -245,6 +246,10 @@ function setup() {
   ui.clearDayWorkoutBtn.addEventListener("click", clearSpecificDayWorkout);
   ui.specificDateInput.addEventListener("change", renderSpecificDayOverride);
   ui.saveProfileBtn?.addEventListener("click", saveUserProfile);
+  ui.autoProgressionToggle?.addEventListener("change", () => {
+    state.userSettings.autoProgressionEnabled = ui.autoProgressionToggle.checked;
+    saveState();
+  });
   ui.darkModeToggle?.addEventListener("change", () => setDarkMode(ui.darkModeToggle.checked));
   ui.liquidBackgroundToggle?.addEventListener("change", () => setLiquidBackground(ui.liquidBackgroundToggle.checked));
   initLiquidBackground();
