@@ -98,11 +98,11 @@ function completeWorkoutForDate(date) {
   const key = formatDateKey(date);
   if (!routine.exercises.length) return;
   state.completedByDate[key] = true;
+  applyAutoProgression(date, routine);
   markAllExercisesDoneForDate(date, routine);
   recordWorkoutSession(date, routine);
   const prCount = routine.exercises.filter((e) => !isCardioExercise(e) && checkIsPR(e)).length;
   updatePersonalBestsFromExercises(routine.exercises, key);
-  applyAutoProgression(date, routine);
   saveState();
   const isToday = key === dateKey();
   if (isToday) {

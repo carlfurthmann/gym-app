@@ -132,13 +132,20 @@ function applyAutoProgression(date, routine) {
   workout.exercises.forEach((exercise, idx) => {
     if (isCardioExercise(exercise)) return;
     const inc = parseFirstNumber(exercise.progressionIncrement);
-    if (inc <= 0) return;
-    const exId = `${dayName}-${idx}`;
-    const done = state.completedByDate[key] || (state.doneByDate[key] || []).includes(exId);
-    if (!done) return;
+    if (inc <= 0) return; // No increment set → never touch this exercise
     const current = parseFirstNumber(exercise.weight);
     if (current <= 0) return;
-    exercise.weight = String(Math.round((current + inc) * 4) / 4);
+    const exId = `${dayName}-${idx}`;
+    const targetSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+    const doneSets = state.doneSetsByDate?.[key]?.[exId];
+    // If no set-by-set data exists the user is using the checkbox only → treat as success
+    const doneCount = doneSets ? doneSets.filter(Boolean).length : targetSets;
+    if (doneCount >= targetSets) {
+      exercise.weight = String(Math.round((current + inc) * 4) / 4);
+    } else {
+      // Failed to complete all sets → drop back one step
+      exercise.weight = String(Math.max(0, Math.round((current - inc) * 4) / 4));
+    }
   });
 }
 
