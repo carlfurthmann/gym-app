@@ -1861,3 +1861,64 @@ textarea {
     gap: 5px;
   }
 }
+
+/* Volume trend chart */
+.volume-trend-block {
+  margin-top: 16px;
+}
+.volume-trend-chart {
+  margin-top: 6px;
+  width: 100%;
+}
+.volume-trend-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Quick-add exercise */
+.quick-add-block {
+  margin-top: 12px;
+  padding: 0 0 4px;
+}
+.quick-add-toggle-btn {
+  width: 100%;
+  text-align: left;
+}
+.quick-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 14px;
+  background: var(--gym-surface);
+  border-radius: 10px;
+}
+.quick-add-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.quick-add-fields input {
+  width: 100%;
+}
+.quick-add-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Remove button on extra exercises */
+.exercise-remove-btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--gym-accent);
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.exercise-remove-btn:hover {
+  color: var(--gym-text);
+}

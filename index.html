@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BBL — Big Boys Lift</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icon.svg" />
     <link rel="stylesheet" href="themes.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -99,6 +104,10 @@
                   <p id="weeklyVolumeCompare" class="stat-value"></p>
                 </div>
               </div>
+              <div class="volume-trend-block">
+                <p class="stat-label">Last 8 weeks</p>
+                <div id="volumeTrendChart" class="volume-trend-chart"></div>
+              </div>
             </div>
 
             <div class="home-panels">
@@ -167,6 +176,21 @@
                 <button id="copyHistoryWeightsBtn" class="btn ghost" type="button">Copy weights to today</button>
               </div>
               <div id="exerciseList" class="exercise-list"></div>
+              <div class="quick-add-block">
+                <button id="quickAddExerciseBtn" class="btn ghost quick-add-toggle-btn" type="button">+ Add exercise to today</button>
+                <form id="quickAddExerciseForm" class="quick-add-form hidden">
+                  <input id="quickAddName" type="text" placeholder="Exercise name" autocomplete="off" required />
+                  <div class="quick-add-fields">
+                    <input id="quickAddWeight" type="text" inputmode="decimal" placeholder="kg" />
+                    <input id="quickAddReps" type="text" inputmode="numeric" placeholder="reps" />
+                    <input id="quickAddSets" type="text" inputmode="numeric" placeholder="sets" />
+                  </div>
+                  <div class="quick-add-actions">
+                    <button type="submit" class="btn primary">Add</button>
+                    <button type="button" id="quickAddCancelBtn" class="btn ghost">Cancel</button>
+                  </div>
+                </form>
+              </div>
               <div class="session-note-block content-section">
                 <h3>Session note</h3>
                 <textarea id="sessionNoteInput" placeholder="How did it go? Notes, fatigue, tweaks…" rows="2"></textarea>
@@ -541,5 +565,10 @@
     <script src="render-plan.js"></script>
     <script src="render-calendar.js"></script>
     <script src="setup.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    </script>
   </body>
 </html>

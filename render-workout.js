@@ -236,6 +236,52 @@ function renderBodyWeightHistory() {
     </svg>`;
 }
 
+function renderVolumeTrendChart() {
+  if (!ui.volumeTrendChart) return;
+  const NUM = 8;
+  const weeks = computeVolumeHistory(NUM);
+  const max = Math.max(...weeks.map((w) => w.kg), 1);
+  const W = 300, H = 64, PAD = 3;
+  const barW = Math.floor((W - PAD * (NUM - 1)) / NUM);
+  const bars = weeks.map((w, i) => {
+    const barH = Math.max(3, Math.round((w.kg / max) * H));
+    const x = i * (barW + PAD);
+    const y = H - barH;
+    const isCurrent = i === NUM - 1;
+    const label = w.weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const opacity = isCurrent ? "1" : (w.kg > 0 ? "0.45" : "0.15");
+    return `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="2" fill="var(--gym-primary)" opacity="${opacity}"><title>${label}: ${w.kg.toLocaleString()} kg</title></rect>`;
+  }).join("");
+  const firstLabel = weeks[0].weekStart.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const lastLabel = "Now";
+  ui.volumeTrendChart.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H + 14}" xmlns="http://www.w3.org/2000/svg" aria-label="Volume last 8 weeks">
+      ${bars}
+      <text x="0" y="${H + 12}" fill="var(--gym-text)" font-size="9" opacity="0.5">${firstLabel}</text>
+      <text x="${W}" y="${H + 12}" fill="var(--gym-text)" font-size="9" opacity="0.9" text-anchor="end">${lastLabel}</text>
+    </svg>`;
+}
+
+function quickAddExerciseToday(payload) {
+  const key = dateKey();
+  if (!state.dailyExtraExercises) state.dailyExtraExercises = {};
+  if (!state.dailyExtraExercises[key]) state.dailyExtraExercises[key] = [];
+  normalizeExercise(payload);
+  state.dailyExtraExercises[key].push(payload);
+  saveState();
+  renderAll();
+}
+
+function removeExtraExerciseToday(extraIndex) {
+  const key = dateKey();
+  const extras = state.dailyExtraExercises?.[key];
+  if (!extras) return;
+  extras.splice(extraIndex, 1);
+  if (!extras.length) delete state.dailyExtraExercises[key];
+  saveState();
+  renderAll();
+}
+
 function exportJson() {
   const data = JSON.stringify(getStatePayload(), null, 2);
   const blob = new Blob([data], { type: "application/json" });
@@ -455,6 +501,7 @@ function renderHomeAndWorkout() {
   ui.routineTitle.textContent = `${todayName} Routine`;
   ui.routineSubtitle.textContent = todayRoutine.focus;
   renderWeeklySummary();
+  renderVolumeTrendChart();
   renderWorkoutHistory(todayRoutine);
   ui.exerciseList.innerHTML = "";
   if (!todayRoutine.exercises.length) {
@@ -466,6 +513,8 @@ function renderHomeAndWorkout() {
   }
 
   const todayKey = dateKey();
+  const extraExercises = state.dailyExtraExercises?.[todayKey] || [];
+  const mainExerciseCount = todayRoutine.exercises.length - extraExercises.length;
   if (ui.workoutExerciseFilter) {
     ui.workoutExerciseFilter.value = showPrsOnly ? "prs" : "all";
   }
@@ -584,6 +633,16 @@ function renderHomeAndWorkout() {
       buildSetRows(node, todayRoutine, index, exercise, todayKey, todayName);
     } else if (todayRoutine.workoutId) {
       bindCardioInputs(node, todayRoutine.workoutId, index);
+    }
+    if (index >= mainExerciseCount) {
+      const extraIndex = index - mainExerciseCount;
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn ghost exercise-remove-btn";
+      removeBtn.title = "Remove this exercise";
+      removeBtn.textContent = "×";
+      removeBtn.addEventListener("click", (e) => { e.stopPropagation(); removeExtraExerciseToday(extraIndex); });
+      node.querySelector(".exercise-header").appendChild(removeBtn);
     }
     bindCollapsibleExercise(node);
     ui.exerciseList.appendChild(node);

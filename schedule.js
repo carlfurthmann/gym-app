@@ -64,12 +64,21 @@ function buildWeekAssignments(date) {
 function getRoutineForDate(date) {
   const key = formatDateKey(date);
   const override = state.dailyWorkoutOverrides[key];
+  let routine;
   if (override) {
-    if (override === "Rest") return { focus: "Rest", exercises: [], workoutId: null };
-    const workout = getWorkoutById(override) || getWorkoutByName(override);
-    if (workout) return routineFromWorkout(workout);
+    if (override === "Rest") routine = { focus: "Rest", exercises: [], workoutId: null };
+    else {
+      const workout = getWorkoutById(override) || getWorkoutByName(override);
+      routine = workout ? routineFromWorkout(workout) : buildWeekAssignments(date)[dayNameFromDate(date)];
+    }
+  } else {
+    routine = buildWeekAssignments(date)[dayNameFromDate(date)];
   }
-  return buildWeekAssignments(date)[dayNameFromDate(date)];
+  const extras = state.dailyExtraExercises?.[key];
+  if (extras && extras.length) {
+    routine = { ...routine, exercises: [...routine.exercises, ...deepCopy(extras)] };
+  }
+  return routine;
 }
 
 function getDateForDayInCurrentWeek(dayName) {

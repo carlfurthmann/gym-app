@@ -203,6 +203,17 @@ function computeWeekVolumeKg(weekStartDate) {
   return Math.round(total);
 }
 
+function computeVolumeHistory(numWeeks) {
+  const base = startOfWeek(new Date());
+  const weeks = [];
+  for (let i = numWeeks - 1; i >= 0; i--) {
+    const weekStart = new Date(base);
+    weekStart.setDate(base.getDate() - i * 7);
+    weeks.push({ weekStart, kg: computeWeekVolumeKg(weekStart) });
+  }
+  return weeks;
+}
+
 function formatWeeklyVolumeCompare(thisWeek, lastWeek) {
   if (lastWeek <= 0) {
     return thisWeek > 0 ? `+${thisWeek} kg (no data last week)` : "No lift data last week";

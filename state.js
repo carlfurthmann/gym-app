@@ -332,6 +332,7 @@ function migrateState(parsed) {
   s.sessionNotes = s.sessionNotes || {};
   s.setLogByDate = s.setLogByDate || {};
   s.doneSetsByDate = s.doneSetsByDate || {};
+  s.dailyExtraExercises = s.dailyExtraExercises || {};
   s.libraryUpdatedAt = s.libraryUpdatedAt || "2000-01-01T00:00:00.000Z";
   s.workoutLibrary.forEach((w) => w.exercises.forEach(normalizeExercise));
   Object.keys(s.dailyWorkoutOverrides || {}).forEach((key) => {
@@ -378,6 +379,7 @@ function getStatePayload() {
     sessionNotes: state.sessionNotes,
     setLogByDate: state.setLogByDate,
     doneSetsByDate: state.doneSetsByDate,
+    dailyExtraExercises: state.dailyExtraExercises,
     libraryUpdatedAt: state.libraryUpdatedAt
   };
 }
@@ -396,6 +398,7 @@ function applyStatePayload(payload) {
   state.userProfile = migrated.userProfile;
   state.userSettings = migrated.userSettings;
   state.libraryUpdatedAt = migrated.libraryUpdatedAt;
+  state.dailyExtraExercises = migrated.dailyExtraExercises;
   _savedLibraryJson = JSON.stringify(state.workoutLibrary);
   applyUserTheme();
   saveState(true);

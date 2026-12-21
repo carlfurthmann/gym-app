@@ -142,7 +142,15 @@ const ui = {
   bwChartContainer: document.getElementById("bwChartContainer"),
   bwChart: document.getElementById("bwChart"),
   calendarPrevBtn: document.getElementById("calendarPrevBtn"),
-  calendarNextBtn: document.getElementById("calendarNextBtn")
+  calendarNextBtn: document.getElementById("calendarNextBtn"),
+  quickAddExerciseBtn: document.getElementById("quickAddExerciseBtn"),
+  quickAddExerciseForm: document.getElementById("quickAddExerciseForm"),
+  quickAddCancelBtn: document.getElementById("quickAddCancelBtn"),
+  quickAddName: document.getElementById("quickAddName"),
+  quickAddWeight: document.getElementById("quickAddWeight"),
+  quickAddReps: document.getElementById("quickAddReps"),
+  quickAddSets: document.getElementById("quickAddSets"),
+  volumeTrendChart: document.getElementById("volumeTrendChart")
 };
 
 const YOU_PANELS = ["youProfilePanel", "youRecordsPanel", "youCalendarPanel"];
@@ -289,6 +297,33 @@ function setup() {
   });
   ui.workoutCompleteDialog?.addEventListener("close", () => {
     if (ui.workoutCompleteDialog.returnValue === "home") navigateToPage("homePage");
+  });
+  ui.quickAddExerciseBtn?.addEventListener("click", () => {
+    ui.quickAddExerciseForm.classList.toggle("hidden");
+    if (!ui.quickAddExerciseForm.classList.contains("hidden")) ui.quickAddName.focus();
+  });
+  ui.quickAddCancelBtn?.addEventListener("click", () => {
+    ui.quickAddExerciseForm.classList.add("hidden");
+    ui.quickAddExerciseForm.reset();
+  });
+  ui.quickAddExerciseForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = ui.quickAddName.value.trim();
+    if (!name) return;
+    quickAddExerciseToday({
+      name,
+      weight: ui.quickAddWeight.value.trim() || "",
+      reps: ui.quickAddReps.value.trim() || "",
+      sets: ui.quickAddSets.value.trim() || "1",
+      kind: "weights",
+      note: "",
+      warmupWeight: "",
+      warmupReps: "",
+      warmupSets: "",
+      oneRm: ""
+    });
+    ui.quickAddExerciseForm.classList.add("hidden");
+    ui.quickAddExerciseForm.reset();
   });
   setHomeStatsExpanded(homeStatsExpanded);
   renderAll();
