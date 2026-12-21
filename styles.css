@@ -1922,3 +1922,28 @@ textarea {
 .exercise-remove-btn:hover {
   color: var(--gym-text);
 }
+
+/* Previous session note callout */
+.prev-session-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--gym-surface);
+  border-left: 3px solid var(--gym-accent);
+  border-radius: 6px;
+}
+.prev-session-note-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gym-accent);
+}
+.prev-session-note p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gym-text);
+  opacity: 0.85;
+}

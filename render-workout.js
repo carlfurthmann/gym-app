@@ -14,6 +14,20 @@ function renderWorkoutHistory(todayRoutine) {
     }
   }
 
+  const prevNote = previous ? (state.sessionNotes?.[previous.dateKey] || "") : "";
+  if (ui.prevSessionNote) {
+    if (prevNote) {
+      ui.prevSessionNote.classList.remove("hidden");
+      ui.prevSessionNoteText.textContent = prevNote;
+      if (ui.prevSessionNote.querySelector(".prev-session-note-label")) {
+        ui.prevSessionNote.querySelector(".prev-session-note-label").textContent =
+          previous ? `Last time — ${formatSessionDate(previous.dateKey)}` : "Last time";
+      }
+    } else {
+      ui.prevSessionNote.classList.add("hidden");
+    }
+  }
+
   if (!ui.workoutHistoryBlock) return;
   if (!previous || !todayRoutine.exercises.length) {
     ui.workoutHistoryBlock.classList.add("hidden");
@@ -22,13 +36,6 @@ function renderWorkoutHistory(todayRoutine) {
   ui.workoutHistoryBlock.classList.remove("hidden");
   ui.workoutHistoryTitle.textContent = `Last time (${formatSessionDate(previous.dateKey)}): ${previous.workoutName}`;
   ui.workoutHistoryList.innerHTML = "";
-  const prevNote = state.sessionNotes?.[previous.dateKey];
-  if (prevNote) {
-    const noteLine = document.createElement("p");
-    noteLine.className = "history-line";
-    noteLine.textContent = `📝 ${prevNote}`;
-    ui.workoutHistoryList.appendChild(noteLine);
-  }
   previous.exercises.forEach((ex) => {
     const line = document.createElement("p");
     line.className = "history-line";

@@ -143,6 +143,8 @@ const ui = {
   bwChart: document.getElementById("bwChart"),
   calendarPrevBtn: document.getElementById("calendarPrevBtn"),
   calendarNextBtn: document.getElementById("calendarNextBtn"),
+  prevSessionNote: document.getElementById("prevSessionNote"),
+  prevSessionNoteText: document.getElementById("prevSessionNoteText"),
   quickAddExerciseBtn: document.getElementById("quickAddExerciseBtn"),
   quickAddExerciseForm: document.getElementById("quickAddExerciseForm"),
   quickAddCancelBtn: document.getElementById("quickAddCancelBtn"),
