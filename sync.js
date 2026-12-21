@@ -10,9 +10,9 @@ function initSupabase() {
     return;
   }
   supabaseClient = window.supabase.createClient(window.GYM_SUPABASE_URL, window.GYM_SUPABASE_ANON_KEY);
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
+  supabaseClient.auth.onAuthStateChange((event, session) => {
     updateSyncUI(session);
-    if (session) handlePostLoginSync();
+    if (session && event === "SIGNED_IN") handlePostLoginSync();
   });
   supabaseClient.auth.getSession().then(({ data }) => updateSyncUI(data.session));
 }
@@ -205,6 +205,18 @@ async function syncLogout() {
   if (!supabaseClient) return;
   await supabaseClient.auth.signOut();
   setSyncStatus("Logged out. This device keeps local data only.");
+}
+
+async function syncForgotPassword() {
+  if (!supabaseClient) return;
+  const email = ui.syncEmail.value.trim();
+  if (!email) {
+    setSyncStatus("Enter your email above, then tap Forgot password.");
+    return;
+  }
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+  if (error) setSyncStatus(error.message);
+  else setSyncStatus("Password reset email sent — check your inbox.");
 }
 
 async function applyCloudPull(cloud) {

@@ -73,6 +73,7 @@ const ui = {
   syncLoginBtn: document.getElementById("syncLoginBtn"),
   syncSignupBtn: document.getElementById("syncSignupBtn"),
   syncLogoutBtn: document.getElementById("syncLogoutBtn"),
+  syncForgotBtn: document.getElementById("syncForgotBtn"),
   syncPullBtn: document.getElementById("syncPullBtn"),
   syncPushBtn: document.getElementById("syncPushBtn"),
   syncUserEmail: document.getElementById("syncUserEmail"),
@@ -180,6 +181,7 @@ function setup() {
   ui.syncLoginBtn.addEventListener("click", syncLogin);
   ui.syncSignupBtn.addEventListener("click", syncSignup);
   ui.syncLogoutBtn.addEventListener("click", syncLogout);
+  ui.syncForgotBtn?.addEventListener("click", syncForgotPassword);
   ui.syncPullBtn.addEventListener("click", syncPull);
   ui.syncPushBtn.addEventListener("click", pushToCloud);
   ui.duplicateWorkoutBtn?.addEventListener("click", () => {
