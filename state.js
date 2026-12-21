@@ -459,9 +459,9 @@ function saveUserProfile() {
   }
   state.userProfile = {
     displayName: ui.profileDisplayName?.value.trim() || "",
-    heightCm: ui.profileHeight?.value.trim() || "",
+    heightCm: state.userProfile?.heightCm || "",
     bodyWeightKg: newBwKg,
-    age: ui.profileAge?.value.trim() || "",
+    age: state.userProfile?.age || "",
     bodyWeightHistory: history
   };
   saveState();
@@ -486,10 +486,7 @@ function renderProfilePage() {
   const profile = state.userProfile || {};
   updateProfileAvatar();
   if (ui.profileDisplayName && document.activeElement !== ui.profileDisplayName) ui.profileDisplayName.value = profile.displayName || "";
-  if (ui.profileHeight && document.activeElement !== ui.profileHeight) ui.profileHeight.value = profile.heightCm || "";
   if (ui.profileBodyWeight && document.activeElement !== ui.profileBodyWeight) ui.profileBodyWeight.value = profile.bodyWeightKg || "";
-  if (ui.profileAge && document.activeElement !== ui.profileAge) ui.profileAge.value = profile.age || "";
-  renderBodyWeightHistory();
   if (ui.autoProgressionToggle) ui.autoProgressionToggle.checked = Boolean(state.userSettings?.autoProgressionEnabled);
   if (ui.darkModeToggle) ui.darkModeToggle.checked = Boolean(state.userSettings?.darkMode);
   if (ui.liquidBackgroundToggle) ui.liquidBackgroundToggle.checked = Boolean(state.userSettings?.liquidBackground);
@@ -497,11 +494,9 @@ function renderProfilePage() {
 
   const parts = [];
   if (profile.displayName) parts.push(profile.displayName);
-  if (profile.heightCm) parts.push(`${profile.heightCm} cm`);
   if (profile.bodyWeightKg) parts.push(`${profile.bodyWeightKg} kg`);
-  if (profile.age) parts.push(`age ${profile.age}`);
   if (ui.profileSummaryLine) {
-    ui.profileSummaryLine.textContent = parts.length ? parts.join(" · ") : "Add your stats below";
+    ui.profileSummaryLine.textContent = parts.length ? parts.join(" · ") : "Add your name and body weight below";
   }
   renderThemeSwatches();
   updateNotificationUI();
@@ -514,9 +509,7 @@ function updateProfileAuthLine(session) {
     const name = state.userProfile?.displayName;
     if (name && ui.profileSummaryLine) {
       const parts = [name];
-      if (state.userProfile.heightCm) parts.push(`${state.userProfile.heightCm} cm`);
       if (state.userProfile.bodyWeightKg) parts.push(`${state.userProfile.bodyWeightKg} kg`);
-      if (state.userProfile.age) parts.push(`age ${state.userProfile.age}`);
       ui.profileSummaryLine.textContent = parts.join(" · ");
     }
   } else {

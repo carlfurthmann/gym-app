@@ -487,6 +487,11 @@ function renderHomeAndWorkout() {
   const todayRoutine = getRoutineForDate(today);
   const todayName = dayNameFromDate(today);
   ui.todayLabel.textContent = `Today is ${todayName}`;
+  const firstName = (state.userProfile?.displayName || "").trim().split(" ")[0];
+  if (ui.homeEyebrow) ui.homeEyebrow.textContent = firstName ? `Hey ${firstName}` : "Today";
+  const bw = state.userProfile?.bodyWeightKg;
+  if (ui.bodyWeightTile) ui.bodyWeightTile.classList.toggle("hidden", !bw);
+  if (ui.bodyWeightCounter) ui.bodyWeightCounter.textContent = bw ? `${bw} kg` : "";
   ui.homeTodayTitle.textContent = todayRoutine.exercises.length
     ? todayRoutine.focus
     : "Rest day";
@@ -519,6 +524,7 @@ function renderHomeAndWorkout() {
   ui.routineSubtitle.textContent = todayRoutine.focus;
   renderWeeklySummary();
   renderVolumeTrendChart();
+  renderBodyWeightHistory();
   renderWorkoutHistory(todayRoutine);
   ui.exerciseList.innerHTML = "";
   if (!todayRoutine.exercises.length) {

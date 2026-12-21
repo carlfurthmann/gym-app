@@ -90,6 +90,10 @@
                 <p id="dailyCardioCounter" class="stat-value muted"></p>
                 <p id="dailyCardioDetail" class="stat-detail muted hidden"></p>
               </div>
+              <div class="stat-tile hidden" id="bodyWeightTile">
+                <span class="stat-label">Body weight</span>
+                <p id="bodyWeightCounter" class="stat-value"></p>
+              </div>
             </div>
 
             <div class="home-weekly-summary">
@@ -107,6 +111,10 @@
               <div class="volume-trend-block">
                 <p class="stat-label">Last 8 weeks</p>
                 <div id="volumeTrendChart" class="volume-trend-chart"></div>
+              </div>
+              <div id="bwChartContainer" class="bw-chart-container hidden">
+                <p class="stat-label">Body weight</p>
+                <div id="bwChart" role="img" aria-label="Body weight history chart"></div>
               </div>
             </div>
 
@@ -338,15 +346,8 @@
               <h3>About you</h3>
               <label for="profileDisplayName">Display name</label>
               <input id="profileDisplayName" type="text" placeholder="Your name" />
-              <label for="profileHeight">Height (cm)</label>
-              <input id="profileHeight" type="text" inputmode="decimal" placeholder="e.g. 175" />
               <label for="profileBodyWeight">Body weight (kg)</label>
               <input id="profileBodyWeight" type="text" inputmode="decimal" placeholder="e.g. 78" />
-              <div id="bwChartContainer" class="bw-chart-container hidden">
-                <div id="bwChart" role="img" aria-label="Body weight history chart"></div>
-              </div>
-              <label for="profileAge">Age</label>
-              <input id="profileAge" type="text" inputmode="numeric" placeholder="e.g. 28" />
               <button id="saveProfileBtn" class="btn primary" type="button">Save profile</button>
             </div>
             <div class="content-section">
