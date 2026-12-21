@@ -15,6 +15,7 @@ const SHELL = [
   "./render-workout.js",
   "./render-plan.js",
   "./render-calendar.js",
+  "./render-tools.js",
   "./setup.js",
   "./liquid-ether.js",
   "./gradual-blur.js"

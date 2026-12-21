@@ -50,7 +50,7 @@ const ui = {
   calendarGrid: document.getElementById("calendarGrid"),
   exerciseTemplate: document.getElementById("exerciseTemplate"),
   navButtons: Array.from(document.querySelectorAll(".site-nav .nav-btn, .bottom-nav .nav-btn")),
-  pages: Array.from(document.querySelectorAll("#homePage, #workoutPage, #planPage, #profilePage")),
+  pages: Array.from(document.querySelectorAll("#homePage, #workoutPage, #planPage, #toolsPage, #profilePage")),
   starterPlanBanner: document.getElementById("starterPlanBanner"),
   dismissStarterBannerBtn: document.getElementById("dismissStarterBannerBtn"),
   toggleHomeStatsBtn: document.getElementById("toggleHomeStatsBtn"),
@@ -128,6 +128,16 @@ const ui = {
   homeEyebrow: document.getElementById("homeEyebrow"),
   bodyWeightTile: document.getElementById("bodyWeightTile"),
   bodyWeightCounter: document.getElementById("bodyWeightCounter"),
+  plateTargetInput: document.getElementById("plateTargetInput"),
+  plateBarInput: document.getElementById("plateBarInput"),
+  plateResult: document.getElementById("plateResult"),
+  oneRmWeightInput: document.getElementById("oneRmWeightInput"),
+  oneRmRepsInput: document.getElementById("oneRmRepsInput"),
+  oneRmResult: document.getElementById("oneRmResult"),
+  progressionExerciseSelect: document.getElementById("progressionExerciseSelect"),
+  progressionChartContainer: document.getElementById("progressionChartContainer"),
+  progressionChart: document.getElementById("progressionChart"),
+  progressionPoints: document.getElementById("progressionPoints"),
   saveProfileBtn: document.getElementById("saveProfileBtn"),
   autoProgressionToggle: document.getElementById("autoProgressionToggle"),
   darkModeToggle: document.getElementById("darkModeToggle"),
@@ -177,6 +187,7 @@ function renderAll() {
   renderHomeAndWorkout();
   renderUpcoming();
   renderPlanPage();
+  renderToolsPage();
   renderRecordsPage();
   renderProfilePage();
   renderSpecificDayOverride();
@@ -251,8 +262,13 @@ function setup() {
   ui.resetBwHistoryBtn?.addEventListener("click", () => {
     if (state.userProfile) state.userProfile.bodyWeightHistory = [];
     saveState();
-    renderProfilePage();
+    renderToolsPage();
   });
+  ui.plateTargetInput?.addEventListener("input", renderPlateCalculator);
+  ui.plateBarInput?.addEventListener("input", renderPlateCalculator);
+  ui.oneRmWeightInput?.addEventListener("input", renderOneRmEstimator);
+  ui.oneRmRepsInput?.addEventListener("input", renderOneRmEstimator);
+  ui.progressionExerciseSelect?.addEventListener("change", renderProgressionChart);
   ui.autoProgressionToggle?.addEventListener("change", () => {
     state.userSettings.autoProgressionEnabled = ui.autoProgressionToggle.checked;
     saveState();
