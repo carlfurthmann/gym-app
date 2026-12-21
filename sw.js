@@ -1,4 +1,4 @@
-const CACHE = "bbl-v1";
+const CACHE = "bbl-v2";
 const SHELL = [
   "./index.html",
   "./styles.css",

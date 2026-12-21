@@ -341,7 +341,6 @@ function setup() {
   });
   setHomeStatsExpanded(homeStatsExpanded);
   renderAll();
-  if (shouldAutoOpenWorkout()) navigateToPage("workoutPage");
 }
 
 setup();
