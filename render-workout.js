@@ -243,7 +243,7 @@ function renderVolumeTrendChart() {
   const NUM = 8;
   const weeks = computeVolumeHistory(NUM);
   const max = Math.max(...weeks.map((w) => w.kg), 1);
-  const W = 300, BAR_H = 56, TOP = 26, BOT = 16, PAD = 3;
+  const W = 300, BAR_H = 38, TOP = 26, BOT = 16, PAD = 3;
   const barW = Math.floor((W - PAD * (NUM - 1)) / NUM);
   const totalH = TOP + BAR_H + BOT;
 
