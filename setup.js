@@ -380,9 +380,9 @@ function setup() {
   renderAll();
 }
 
-setup();
-
 let _chromeCleanup = null;
+
+setup();
 
 function setBackgroundAnim(type) {
   state.userSettings = state.userSettings || {};
