@@ -1785,6 +1785,44 @@ textarea {
   color: var(--muted);
 }
 
+.set-targets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.set-target-row {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr 1fr 2rem;
+  align-items: center;
+  gap: 6px;
+}
+
+.set-target-row .set-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.set-target-row input[type="text"] {
+  margin-top: 0;
+  font-size: 14px;
+  padding: 5px 7px;
+}
+
+.set-target-row button {
+  padding: 2px 6px;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.set-target-row button:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
 .set-row input[type="text"] {
   margin-top: 0;
   font-size: 14px;

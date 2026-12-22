@@ -482,39 +482,103 @@ function buildEditorItem(workoutId, exercise, index) {
 
   const workLabel = document.createElement("p");
   workLabel.className = "editor-section-label";
-  workLabel.textContent = isCardio() ? "Cardio session" : "Working set";
+  workLabel.textContent = isCardio() ? "Cardio session" : "Sets";
   node.appendChild(workLabel);
-  const workGrid = document.createElement("div");
-  workGrid.className = isCardio() ? "editor-row-2 editor-row-cardio" : "editor-row-2";
-  const weightLab = document.createElement("label");
-  weightLab.textContent = isCardio() ? "Difficulty / level" : "Weight (kg)";
-  const weightInput = document.createElement("input");
-  weightInput.type = "text";
-  weightInput.value = exercise.weight;
-  weightInput.placeholder = isCardio() ? "e.g. 8 or medium" : "";
-  bindEditorInput(weightInput, workoutId, index, "weight");
-  weightLab.appendChild(weightInput);
-  const repsLab = document.createElement("label");
-  repsLab.textContent = isCardio() ? "Time (minutes)" : "Reps";
-  const repsInput = document.createElement("input");
-  repsInput.type = "text";
-  repsInput.inputMode = isCardio() ? "numeric" : "text";
-  repsInput.value = exercise.reps;
-  bindEditorInput(repsInput, workoutId, index, "reps");
-  repsLab.appendChild(repsInput);
-  workGrid.appendChild(weightLab);
-  workGrid.appendChild(repsLab);
-  if (!isCardio()) {
-    const setsLab = document.createElement("label");
-    setsLab.textContent = "Sets";
-    const setsInput = document.createElement("input");
-    setsInput.type = "text";
-    setsInput.value = exercise.sets || "1";
-    bindEditorInput(setsInput, workoutId, index, "sets");
-    setsLab.appendChild(setsInput);
-    workGrid.appendChild(setsLab);
+
+  if (isCardio()) {
+    const workGrid = document.createElement("div");
+    workGrid.className = "editor-row-2 editor-row-cardio";
+    const weightLab = document.createElement("label");
+    weightLab.textContent = "Difficulty / level";
+    const weightInput = document.createElement("input");
+    weightInput.type = "text";
+    weightInput.value = exercise.weight;
+    weightInput.placeholder = "e.g. 8 or medium";
+    bindEditorInput(weightInput, workoutId, index, "weight");
+    weightLab.appendChild(weightInput);
+    const repsLab = document.createElement("label");
+    repsLab.textContent = "Time (minutes)";
+    const repsInput = document.createElement("input");
+    repsInput.type = "text";
+    repsInput.inputMode = "numeric";
+    repsInput.value = exercise.reps;
+    bindEditorInput(repsInput, workoutId, index, "reps");
+    repsLab.appendChild(repsInput);
+    workGrid.appendChild(weightLab);
+    workGrid.appendChild(repsLab);
+    node.appendChild(workGrid);
+  } else {
+    if (!exercise.setTargets || !exercise.setTargets.length) {
+      const n = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+      exercise.setTargets = Array.from({ length: n }, () => ({ weight: exercise.weight || "", reps: exercise.reps || "" }));
+    }
+
+    function syncFromTargets() {
+      exercise.sets = String(exercise.setTargets.length);
+      const maxW = Math.max(0, ...exercise.setTargets.map((t) => parseFirstNumber(t.weight) || 0));
+      if (maxW > 0) exercise.weight = String(maxW);
+      exercise.reps = exercise.setTargets[0]?.reps || exercise.reps;
+      saveState();
+    }
+
+    const setTargetsList = document.createElement("div");
+    setTargetsList.className = "set-targets-list";
+    node.appendChild(setTargetsList);
+
+    function rebuildTargetRows() {
+      setTargetsList.innerHTML = "";
+      exercise.setTargets.forEach((target, si) => {
+        const row = document.createElement("div");
+        row.className = "set-target-row";
+        const numEl = document.createElement("span");
+        numEl.className = "set-num";
+        numEl.textContent = `Set ${si + 1}`;
+        const wInput = document.createElement("input");
+        wInput.type = "text";
+        wInput.inputMode = "decimal";
+        wInput.placeholder = "kg";
+        wInput.value = target.weight || "";
+        wInput.addEventListener("click", (e) => e.stopPropagation());
+        const applyW = () => { target.weight = wInput.value.trim(); syncFromTargets(); };
+        wInput.addEventListener("change", applyW);
+        wInput.addEventListener("blur", applyW);
+        const rInput = document.createElement("input");
+        rInput.type = "text";
+        rInput.placeholder = "reps";
+        rInput.value = target.reps || "";
+        rInput.addEventListener("click", (e) => e.stopPropagation());
+        const applyR = () => { target.reps = rInput.value.trim(); syncFromTargets(); };
+        rInput.addEventListener("change", applyR);
+        rInput.addEventListener("blur", applyR);
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "btn ghost";
+        removeBtn.textContent = "×";
+        removeBtn.disabled = exercise.setTargets.length <= 1;
+        removeBtn.addEventListener("click", (e) => { e.stopPropagation(); exercise.setTargets.splice(si, 1); syncFromTargets(); rebuildTargetRows(); });
+        row.appendChild(numEl);
+        row.appendChild(wInput);
+        row.appendChild(rInput);
+        row.appendChild(removeBtn);
+        setTargetsList.appendChild(row);
+      });
+    }
+    rebuildTargetRows();
+
+    const addSetBtn = document.createElement("button");
+    addSetBtn.type = "button";
+    addSetBtn.className = "btn ghost";
+    addSetBtn.style.marginTop = "6px";
+    addSetBtn.textContent = "+ Add set";
+    addSetBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const last = exercise.setTargets[exercise.setTargets.length - 1] || { weight: "", reps: "" };
+      exercise.setTargets.push({ weight: last.weight, reps: last.reps });
+      syncFromTargets();
+      rebuildTargetRows();
+    });
+    node.appendChild(addSetBtn);
   }
-  node.appendChild(workGrid);
 
   const noteLab = document.createElement("label");
   noteLab.textContent = "Note";

@@ -745,11 +745,15 @@ function buildSetRows(node, routine, exerciseIndex, exercise, todayKey, dayName)
   }
 
   // Working sets setup
-  const targetSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
+  const targetSets = exercise.setTargets?.length || Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
   const existing = state.setLogByDate[todayKey][exId];
   if (!existing || existing.length < targetSets) {
     const base = existing || [];
-    while (base.length < targetSets) base.push({ weight: exercise.weight || "", reps: exercise.reps || "" });
+    while (base.length < targetSets) {
+      const si = base.length;
+      const tgt = exercise.setTargets?.[si];
+      base.push({ weight: tgt?.weight || exercise.weight || "", reps: tgt?.reps || exercise.reps || "" });
+    }
     state.setLogByDate[todayKey][exId] = base;
   }
   if (!state.doneSetsByDate[todayKey][exId]) {

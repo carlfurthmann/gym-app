@@ -208,6 +208,13 @@ function computeTotalKgForDate(date, routine) {
     } else {
       total += exerciseVolume(exercise);
     }
+    const wuLog = state.setLogByDate?.[key]?.[exId + "_wu"];
+    const wuDone = state.doneSetsByDate?.[key]?.[exId + "_wu"];
+    if (wuLog && wuLog.length && wuDone) {
+      wuLog.forEach((s, si) => {
+        if (wuDone[si]) total += parseFirstNumber(s.weight) * parseFirstNumber(s.reps);
+      });
+    }
   });
   return Math.round(total);
 }

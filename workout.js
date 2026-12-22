@@ -142,9 +142,16 @@ function applyAutoProgression(date, routine) {
     const doneCount = doneSets ? doneSets.filter(Boolean).length : targetSets;
     if (doneCount >= targetSets) {
       exercise.weight = String(Math.round((current + inc) * 4) / 4);
+      exercise.setTargets?.forEach((t) => {
+        const w = parseFirstNumber(t.weight);
+        if (w > 0) t.weight = String(Math.round((w + inc) * 4) / 4);
+      });
     } else {
-      // Failed to complete all sets → drop back one step
       exercise.weight = String(Math.max(0, Math.round((current - inc) * 4) / 4));
+      exercise.setTargets?.forEach((t) => {
+        const w = parseFirstNumber(t.weight);
+        if (w > 0) t.weight = String(Math.max(0, Math.round((w - inc) * 4) / 4));
+      });
     }
   });
 }
@@ -177,6 +184,10 @@ function copyLastSessionWeightsToWorkout(workoutId, session) {
     cur.warmupReps = past.warmupReps || "";
     cur.warmupSets = past.warmupSets || "";
     cur.note = past.note || "";
+    if (past.setLog && past.setLog.length) {
+      cur.setTargets = past.setLog.map((s) => ({ weight: s.weight, reps: s.reps }));
+      cur.sets = String(past.setLog.length);
+    }
     normalizeExercise(cur);
     if (past.setLog && past.setLog.length) {
       state.setLogByDate = state.setLogByDate || {};
