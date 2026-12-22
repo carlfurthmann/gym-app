@@ -334,6 +334,7 @@ function migrateState(parsed) {
     colorTheme: THEME_OPTIONS.some((t) => t.id === s.userSettings?.colorTheme) ? s.userSettings.colorTheme : "purple",
     darkMode: s.userSettings?.darkMode !== undefined ? Boolean(s.userSettings.darkMode) : true,
     liquidBackground: s.userSettings?.liquidBackground !== undefined ? Boolean(s.userSettings.liquidBackground) : defaultLiquidBg,
+    elasticMesh: s.userSettings?.elasticMesh !== undefined ? Boolean(s.userSettings.elasticMesh) : defaultLiquidBg,
     starterPlanApplied: Boolean(s.userSettings?.starterPlanApplied),
     starterPlanBanner: s.userSettings?.starterPlanBanner !== undefined ? Boolean(s.userSettings.starterPlanBanner) : false,
     autoProgressionEnabled: Boolean(s.userSettings?.autoProgressionEnabled),

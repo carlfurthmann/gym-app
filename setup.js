@@ -135,6 +135,8 @@ const ui = {
   darkModeToggle: document.getElementById("darkModeToggle"),
   liquidBackgroundToggle: document.getElementById("liquidBackgroundToggle"),
   liquidBackgroundHint: document.getElementById("liquidBackgroundHint"),
+  elasticMeshToggle: document.getElementById("elasticMeshToggle"),
+  elasticMeshHint: document.getElementById("elasticMeshHint"),
   themeSwatches: document.getElementById("themeSwatches"),
   notificationPermissionHint: document.getElementById("notificationPermissionHint"),
   enableNotificationsBtn: document.getElementById("enableNotificationsBtn"),
@@ -380,46 +382,80 @@ function setup() {
 
 setup();
 
-if (typeof createElasticMesh === 'function') {
+function initElasticMeshLogo(withIntro) {
+  if (typeof createElasticMesh !== 'function') return;
   const brandMark = document.querySelector('.brand-mark');
-  if (brandMark) {
-    const root = document.documentElement;
-    const primaryColor = getComputedStyle(root).getPropertyValue('--gym-primary').trim() || '#7C3AED';
-    const isDark = root.classList.contains('dark');
-    let elasticMeshCleanup = createElasticMesh(brandMark, {
-      text: 'BBL',
-      fontFamily: 'Arial Black, Arial, sans-serif',
-      fontWeight: 900,
-      color: primaryColor,
-      material: 'balloon',
-      inflate: 1.2,
-      stiffness: 0.4,
-      wobble: 0.7,
-      shadow: 0.6,
-      intro: true,
-      theme: isDark ? 'dark' : 'light',
-    });
-
-    // Re-init when theme changes (user switches color scheme or dark/light)
-    const themeObserver = new MutationObserver(() => {
-      if (elasticMeshCleanup) elasticMeshCleanup();
-      brandMark.classList.remove('em-active');
-      const newColor = getComputedStyle(root).getPropertyValue('--gym-primary').trim() || '#7C3AED';
-      const newDark = root.classList.contains('dark');
-      elasticMeshCleanup = createElasticMesh(brandMark, {
-        text: 'BBL',
-        fontFamily: 'Arial Black, Arial, sans-serif',
-        fontWeight: 900,
-        color: newColor,
-        material: 'balloon',
-        inflate: 1.2,
-        stiffness: 0.4,
-        wobble: 0.7,
-        shadow: 0.6,
-        intro: false,
-        theme: newDark ? 'dark' : 'light',
-      });
-    });
-    themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  }
+  if (!brandMark) return;
+  const root = document.documentElement;
+  const color = getComputedStyle(root).getPropertyValue('--gym-primary').trim() || '#7C3AED';
+  const dark = root.classList.contains('dark');
+  return createElasticMesh(brandMark, {
+    text: 'BBL',
+    fontFamily: 'Arial Black, Arial, sans-serif',
+    fontWeight: 900,
+    color,
+    material: 'balloon',
+    inflate: 1.2,
+    stiffness: 0.4,
+    wobble: 0.7,
+    shadow: 0.6,
+    intro: withIntro !== false,
+    theme: dark ? 'dark' : 'light',
+  });
 }
+
+(function () {
+  if (typeof createElasticMesh !== 'function') return;
+  const brandMark = document.querySelector('.brand-mark');
+  if (!brandMark) return;
+  let cleanup = null;
+  let themeObserver = null;
+
+  function teardown() {
+    if (themeObserver) { themeObserver.disconnect(); themeObserver = null; }
+    if (cleanup) { cleanup(); cleanup = null; }
+    brandMark.classList.remove('em-active');
+  }
+
+  function start(withIntro) {
+    teardown();
+    cleanup = initElasticMeshLogo(withIntro);
+    themeObserver = new MutationObserver(() => {
+      if (cleanup) { cleanup(); cleanup = null; }
+      brandMark.classList.remove('em-active');
+      cleanup = initElasticMeshLogo(false);
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+
+  function setElasticMesh(enabled) {
+    state.userSettings = state.userSettings || {};
+    state.userSettings.elasticMesh = enabled;
+    saveState();
+    if (ui.elasticMeshToggle) ui.elasticMeshToggle.checked = enabled;
+    if (ui.elasticMeshHint) {
+      if (isMobileDevice()) {
+        ui.elasticMeshHint.textContent = 'Interactive WebGL effect on the BBL logo — off by default on phones.';
+        ui.elasticMeshHint.classList.remove('hidden');
+      } else {
+        ui.elasticMeshHint.classList.add('hidden');
+      }
+    }
+    if (enabled) start(false);
+    else teardown();
+  }
+
+  window._setElasticMesh = setElasticMesh;
+
+  // Initial state driven by saved setting
+  const savedEnabled = state.userSettings?.elasticMesh;
+  if (savedEnabled) start(true);
+  if (ui.elasticMeshToggle) {
+    ui.elasticMeshToggle.checked = !!savedEnabled;
+    ui.elasticMeshToggle.addEventListener('change', () => setElasticMesh(ui.elasticMeshToggle.checked));
+  }
+  if (ui.elasticMeshHint && isMobileDevice()) {
+    ui.elasticMeshHint.textContent = 'Interactive WebGL effect on the BBL logo — off by default on phones.';
+    ui.elasticMeshHint.classList.remove('hidden');
+  }
+})();
