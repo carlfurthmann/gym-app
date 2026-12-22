@@ -1445,6 +1445,19 @@ input {
   margin-bottom: 0;
 }
 
+.exercise-name-input {
+  font-size: 1rem;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--gym-text);
+  padding: 2px 0;
+  flex: 1;
+  min-width: 0;
+}
+
 .editor-item-actions {
   display: flex;
   flex-wrap: wrap;

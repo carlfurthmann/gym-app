@@ -304,7 +304,6 @@ function migrateState(parsed) {
     exercises: Array.isArray(w.exercises) ? w.exercises : []
   }));
   s.workoutLibrary.forEach((w) => normalizeExercises(w.exercises));
-  ensureWandasWorkouts(s);
   s.rotationWorkoutIds = (s.rotationWorkoutIds || [])
     .filter((id) => {
       const w = s.workoutLibrary.find((x) => x.id === id);

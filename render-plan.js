@@ -384,9 +384,12 @@ function buildEditorItem(workoutId, exercise, index) {
   node.className = "editor-item";
   const head = document.createElement("div");
   head.className = "editor-item-head";
-  const nameEl = document.createElement("p");
-  nameEl.className = "exercise-name";
-  nameEl.textContent = exercise.name;
+  const nameEl = document.createElement("input");
+  nameEl.type = "text";
+  nameEl.className = "exercise-name-input";
+  nameEl.value = exercise.name;
+  nameEl.placeholder = "Exercise name";
+  bindEditorInput(nameEl, workoutId, index, "name");
   const actions = document.createElement("div");
   actions.className = "editor-item-actions";
   const upBtn = document.createElement("button");
