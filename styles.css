@@ -624,6 +624,41 @@ body.liquid-bg-fallback::before {
   align-items: start;
 }
 
+.records-collapsible {
+  cursor: pointer;
+}
+
+.records-collapsible summary {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+}
+
+.records-collapsible summary::-webkit-details-marker { display: none; }
+
+.records-collapsible summary h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.records-collapsible summary h3::after {
+  content: "▸";
+  font-size: 0.75rem;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.records-collapsible[open] summary h3::after {
+  transform: rotate(90deg);
+}
+
+.records-collapsible .records-list {
+  margin-top: 10px;
+}
+
 .calendar-layout {
   display: grid;
   grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);

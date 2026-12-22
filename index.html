@@ -403,34 +403,6 @@
             <p class="muted">Your training history and records.</p>
           </div>
 
-          <p class="muted you-panel-lead">Tap an exercise to see its history. Volume PRs update when you complete a workout.</p>
-          <div id="exerciseHistoryPanel" class="exercise-history-panel content-section hidden">
-            <div class="exercise-history-head">
-              <h3 id="exerciseHistoryTitle">Exercise history</h3>
-              <button id="closeExerciseHistoryBtn" class="btn ghost" type="button">Close</button>
-            </div>
-            <p id="exerciseHistorySubtitle" class="muted"></p>
-            <div id="exerciseHistoryChart" class="exercise-history-chart" role="img" aria-label="Exercise progress chart"></div>
-            <div id="exerciseHistoryPoints" class="exercise-history-points"></div>
-          </div>
-          <div class="records-layout">
-            <div class="content-section">
-              <h3>1 rep maxes</h3>
-              <p id="recordsOneRmSummary" class="muted"></p>
-              <div id="recordsOneRmList" class="records-list"></div>
-            </div>
-            <div class="content-section">
-              <h3>Today&apos;s volume PRs</h3>
-              <p id="recordsTodaySummary" class="muted"></p>
-              <div id="recordsTodayList" class="records-list"></div>
-            </div>
-            <div class="content-section">
-              <h3>All volume bests</h3>
-              <p id="recordsAllSummary" class="muted"></p>
-              <div id="recordsAllList" class="records-list"></div>
-            </div>
-          </div>
-
           <div class="calendar-layout">
             <div class="content-section calendar-side">
               <h3>Calendar</h3>
@@ -452,6 +424,32 @@
               </div>
               <div id="calendarGrid" class="calendar-grid"></div>
             </div>
+          </div>
+
+          <p class="muted you-panel-lead">Tap an exercise to see its history. Volume PRs update when you complete a workout.</p>
+          <div id="exerciseHistoryPanel" class="exercise-history-panel content-section hidden">
+            <div class="exercise-history-head">
+              <h3 id="exerciseHistoryTitle">Exercise history</h3>
+              <button id="closeExerciseHistoryBtn" class="btn ghost" type="button">Close</button>
+            </div>
+            <p id="exerciseHistorySubtitle" class="muted"></p>
+            <div id="exerciseHistoryChart" class="exercise-history-chart" role="img" aria-label="Exercise progress chart"></div>
+            <div id="exerciseHistoryPoints" class="exercise-history-points"></div>
+          </div>
+          <div class="records-layout">
+            <div class="content-section">
+              <h3>1 rep maxes</h3>
+              <p id="recordsOneRmSummary" class="muted"></p>
+              <div id="recordsOneRmList" class="records-list"></div>
+            </div>
+            <details class="content-section records-collapsible">
+              <summary><h3>Today&apos;s volume PRs</h3><p id="recordsTodaySummary" class="muted"></p></summary>
+              <div id="recordsTodayList" class="records-list"></div>
+            </details>
+            <details class="content-section records-collapsible">
+              <summary><h3>All volume bests</h3><p id="recordsAllSummary" class="muted"></p></summary>
+              <div id="recordsAllList" class="records-list"></div>
+            </details>
           </div>
 
           <div class="content-section">
