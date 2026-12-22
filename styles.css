@@ -595,8 +595,7 @@ body.liquid-bg-fallback::before {
   box-shadow: 0 4px 28px rgba(15, 23, 42, 0.05);
 }
 
-.workout-main.content-section,
-.calendar-main.content-section {
+.workout-main.content-section {
   border-bottom: none;
 }
 
