@@ -246,6 +246,7 @@ function handleAddExercise(event) {
 
 function handleEditWorkoutSelectChange() {
   planExercisesExpanded = false;
+  if (ui.editWorkoutSelect.value) localStorage.setItem("gym_last_edited_workout", ui.editWorkoutSelect.value);
   syncAddWorkoutFromEditor();
   syncWorkoutNamePanel();
   renderEditor();

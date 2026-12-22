@@ -211,7 +211,12 @@ function renderPlanPage() {
   if (!ui.daySelect.value) ui.daySelect.value = dayNameFromDate(new Date());
   renderRotationList();
   renderWeeklySchedule();
-  if (!ui.editWorkoutSelect.value && state.workoutLibrary[0]) ui.editWorkoutSelect.value = state.workoutLibrary[0].id;
+  const savedId = localStorage.getItem("gym_last_edited_workout");
+  const todayId = getRoutineForDate(new Date()).workoutId;
+  const preferredId = (savedId && getWorkoutById(savedId) ? savedId : null)
+    || (todayId && getWorkoutById(todayId) ? todayId : null)
+    || state.workoutLibrary[0]?.id;
+  if (preferredId) ui.editWorkoutSelect.value = preferredId;
   syncAddWorkoutFromEditor();
   syncWorkoutNamePanel();
   renderEditor();
