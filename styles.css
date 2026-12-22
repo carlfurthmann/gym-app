@@ -1765,6 +1765,20 @@ textarea {
   opacity: 0.6;
 }
 
+.set-row.warmup-row {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
+.sets-section-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 6px 0 2px;
+}
+
 .set-num {
   font-size: 0.78rem;
   font-weight: 700;

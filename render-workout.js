@@ -719,6 +719,7 @@ function renderHomeAndWorkout() {
 
 function buildSetRows(node, routine, exerciseIndex, exercise, todayKey, dayName) {
   const exId = `${dayName}-${exerciseIndex}`;
+  const wuId = `${exId}_wu`;
   const setsList = node.querySelector(".weights-sets-list");
   const setsFooter = node.querySelector(".weights-sets-footer");
   if (!setsList) return;
@@ -728,60 +729,71 @@ function buildSetRows(node, routine, exerciseIndex, exercise, todayKey, dayName)
   state.doneSetsByDate = state.doneSetsByDate || {};
   state.doneSetsByDate[todayKey] = state.doneSetsByDate[todayKey] || {};
 
+  // Warmup setup
+  const wuSets = Math.max(0, parseFirstNumber(exercise.warmupSets || "0") || 0);
+  const hasWarmup = wuSets > 0 && (exercise.warmupWeight || exercise.warmupReps);
+  if (hasWarmup) {
+    const wuLog = state.setLogByDate[todayKey][wuId];
+    if (!wuLog || wuLog.length < wuSets) {
+      const base = wuLog || [];
+      while (base.length < wuSets) base.push({ weight: exercise.warmupWeight || "", reps: exercise.warmupReps || "" });
+      state.setLogByDate[todayKey][wuId] = base;
+    }
+    if (!state.doneSetsByDate[todayKey][wuId]) {
+      state.doneSetsByDate[todayKey][wuId] = state.setLogByDate[todayKey][wuId].map(() => false);
+    }
+  }
+
+  // Working sets setup
   const targetSets = Math.max(1, parseFirstNumber(exercise.sets || "1") || 1);
   const existing = state.setLogByDate[todayKey][exId];
   if (!existing || existing.length < targetSets) {
     const base = existing || [];
-    while (base.length < targetSets) {
-      base.push({ weight: exercise.weight || "", reps: exercise.reps || "" });
-    }
+    while (base.length < targetSets) base.push({ weight: exercise.weight || "", reps: exercise.reps || "" });
     state.setLogByDate[todayKey][exId] = base;
   }
   if (!state.doneSetsByDate[todayKey][exId]) {
     state.doneSetsByDate[todayKey][exId] = state.setLogByDate[todayKey][exId].map(() => false);
   }
 
-  function rebuildRows() {
-    setsList.innerHTML = "";
-    const log = state.setLogByDate[todayKey][exId];
-    const done = state.doneSetsByDate[todayKey][exId];
-    log.forEach((setData, si) => {
-      const row = document.createElement("div");
-      row.className = `set-row${done[si] ? " set-done" : ""}`;
-
-      const numEl = document.createElement("span");
-      numEl.className = "set-num";
-      numEl.textContent = `Set ${si + 1}`;
-
-      const wInput = document.createElement("input");
-      wInput.type = "text";
-      wInput.inputMode = "decimal";
-      wInput.placeholder = "kg";
-      wInput.value = setData.weight || "";
-      wInput.addEventListener("click", (e) => e.stopPropagation());
-      const applyW = () => { log[si].weight = wInput.value.trim(); saveState(); refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, log)); };
-      wInput.addEventListener("change", applyW);
-      wInput.addEventListener("blur", applyW);
-
-      const rInput = document.createElement("input");
-      rInput.type = "text";
-      rInput.placeholder = "reps";
-      rInput.value = setData.reps || "";
-      rInput.addEventListener("click", (e) => e.stopPropagation());
-      const applyR = () => { log[si].reps = rInput.value.trim(); saveState(); refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, log)); };
-      rInput.addEventListener("change", applyR);
-      rInput.addEventListener("blur", applyR);
-
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.className = "set-done-cb";
-      cb.checked = Boolean(done[si]);
-      cb.addEventListener("click", (e) => e.stopPropagation());
-      cb.addEventListener("change", () => {
-        done[si] = cb.checked;
-        row.classList.toggle("set-done", cb.checked);
-        const allDone = done.every(Boolean);
-        const anyDone = done.some(Boolean);
+  function makeSetRow(label, logKey, si, isWarmup) {
+    const logArr = state.setLogByDate[todayKey][logKey];
+    const doneArr = state.doneSetsByDate[todayKey][logKey];
+    const setData = logArr[si];
+    const row = document.createElement("div");
+    row.className = `set-row${isWarmup ? " warmup-row" : ""}${doneArr[si] ? " set-done" : ""}`;
+    const numEl = document.createElement("span");
+    numEl.className = "set-num";
+    numEl.textContent = label;
+    const wInput = document.createElement("input");
+    wInput.type = "text";
+    wInput.inputMode = "decimal";
+    wInput.placeholder = "kg";
+    wInput.value = setData.weight || "";
+    wInput.addEventListener("click", (e) => e.stopPropagation());
+    const applyW = () => { logArr[si].weight = wInput.value.trim(); saveState(); if (!isWarmup) refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, state.setLogByDate[todayKey][exId])); };
+    wInput.addEventListener("change", applyW);
+    wInput.addEventListener("blur", applyW);
+    const rInput = document.createElement("input");
+    rInput.type = "text";
+    rInput.placeholder = "reps";
+    rInput.value = setData.reps || "";
+    rInput.addEventListener("click", (e) => e.stopPropagation());
+    const applyR = () => { logArr[si].reps = rInput.value.trim(); saveState(); if (!isWarmup) refreshWorkoutExerciseRow(node, buildExerciseFromLog(exercise, state.setLogByDate[todayKey][exId])); };
+    rInput.addEventListener("change", applyR);
+    rInput.addEventListener("blur", applyR);
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.className = "set-done-cb";
+    cb.checked = Boolean(doneArr[si]);
+    cb.addEventListener("click", (e) => e.stopPropagation());
+    cb.addEventListener("change", () => {
+      doneArr[si] = cb.checked;
+      row.classList.toggle("set-done", cb.checked);
+      if (!isWarmup) {
+        const workDone = state.doneSetsByDate[todayKey][exId];
+        const allDone = workDone.every(Boolean);
+        const anyDone = workDone.some(Boolean);
         const headerCb = node.querySelector(".done-toggle");
         if (headerCb) {
           headerCb.checked = allDone;
@@ -791,18 +803,34 @@ function buildSetRows(node, routine, exerciseIndex, exercise, todayKey, dayName)
         const current = new Set(state.doneByDate[todayKey] || []);
         if (anyDone) current.add(exId); else current.delete(exId);
         state.doneByDate[todayKey] = [...current];
-        saveState();
-        renderCalendarAndStats();
-        renderRecordsPage();
-        updateOfflineIndicator();
-      });
-
-      row.appendChild(numEl);
-      row.appendChild(wInput);
-      row.appendChild(rInput);
-      row.appendChild(cb);
-      setsList.appendChild(row);
+      }
+      saveState();
+      renderCalendarAndStats();
+      renderRecordsPage();
+      updateOfflineIndicator();
     });
+    row.appendChild(numEl);
+    row.appendChild(wInput);
+    row.appendChild(rInput);
+    row.appendChild(cb);
+    return row;
+  }
+
+  function sectionLabel(text) {
+    const el = document.createElement("p");
+    el.className = "sets-section-label";
+    el.textContent = text;
+    return el;
+  }
+
+  function rebuildRows() {
+    setsList.innerHTML = "";
+    if (hasWarmup) {
+      setsList.appendChild(sectionLabel("Warm-up"));
+      state.setLogByDate[todayKey][wuId].forEach((_, si) => setsList.appendChild(makeSetRow(`W${si + 1}`, wuId, si, true)));
+      setsList.appendChild(sectionLabel("Working sets"));
+    }
+    state.setLogByDate[todayKey][exId].forEach((_, si) => setsList.appendChild(makeSetRow(`Set ${si + 1}`, exId, si, false)));
   }
 
   rebuildRows();
