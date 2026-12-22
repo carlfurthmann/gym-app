@@ -284,7 +284,15 @@ function clearTodayWorkout() {
 
 function applySpecificDayWorkout() {
   if (!ui.specificDateInput.value) return;
-  state.dailyWorkoutOverrides[ui.specificDateInput.value] = ui.specificWorkoutSelect.value;
+  const dateKey = ui.specificDateInput.value;
+  const prev = state.dailyWorkoutOverrides[dateKey];
+  state.dailyWorkoutOverrides[dateKey] = ui.specificWorkoutSelect.value;
+  if (prev !== ui.specificWorkoutSelect.value) {
+    if (state.setLogByDate) delete state.setLogByDate[dateKey];
+    if (state.doneSetsByDate) delete state.doneSetsByDate[dateKey];
+    state.doneByDate[dateKey] = [];
+    delete state.completedByDate[dateKey];
+  }
   saveState();
   renderAll();
 }
