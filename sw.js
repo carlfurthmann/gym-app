@@ -1,4 +1,4 @@
-const CACHE = "bbl-v5";
+const CACHE = "bbl-v6";
 const SHELL = [
   "./index.html",
   "./styles.css",
@@ -18,6 +18,7 @@ const SHELL = [
   "./render-tools.js",
   "./setup.js",
   "./liquid-ether.js",
+  "./liquid-chrome.js",
   "./elastic-mesh.js",
   "./gradual-blur.js"
 ];

@@ -34,6 +34,21 @@ body {
   background: #ffffff;
 }
 
+.liquid-chrome-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.liquid-chrome__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 body.liquid-bg-active,
 body.liquid-bg-fallback {
   background: color-mix(in srgb, var(--bg) 72%, #000);

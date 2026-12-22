@@ -133,8 +133,8 @@ const ui = {
   saveProfileBtn: document.getElementById("saveProfileBtn"),
   autoProgressionToggle: document.getElementById("autoProgressionToggle"),
   darkModeToggle: document.getElementById("darkModeToggle"),
-  liquidBackgroundToggle: document.getElementById("liquidBackgroundToggle"),
-  liquidBackgroundHint: document.getElementById("liquidBackgroundHint"),
+  backgroundAnimSelect: document.getElementById("backgroundAnimSelect"),
+  backgroundAnimHint: document.getElementById("backgroundAnimHint"),
   elasticMeshToggle: document.getElementById("elasticMeshToggle"),
   elasticMeshHint: document.getElementById("elasticMeshHint"),
   themeSwatches: document.getElementById("themeSwatches"),
@@ -265,8 +265,8 @@ function setup() {
     saveState();
   });
   ui.darkModeToggle?.addEventListener("change", () => setDarkMode(ui.darkModeToggle.checked));
-  ui.liquidBackgroundToggle?.addEventListener("change", () => setLiquidBackground(ui.liquidBackgroundToggle.checked));
-  initLiquidBackground();
+  ui.backgroundAnimSelect?.addEventListener("change", () => setBackgroundAnim(ui.backgroundAnimSelect.value));
+  initBackgroundAnim();
   startReminderChecks();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkReminders();
@@ -381,6 +381,61 @@ function setup() {
 }
 
 setup();
+
+let _chromeCleanup = null;
+
+function setBackgroundAnim(type) {
+  state.userSettings = state.userSettings || {};
+  state.userSettings.backgroundAnim = type;
+  state.userSettings.liquidBackground = type === 'liquid';
+  saveState();
+  if (ui.backgroundAnimSelect) ui.backgroundAnimSelect.value = type;
+
+  // Stop chrome if running
+  if (_chromeCleanup) { _chromeCleanup(); _chromeCleanup = null; }
+  const chromeBg = document.getElementById('liquidChromeBg');
+  if (chromeBg) chromeBg.classList.add('hidden');
+
+  // Stop liquid-ether and start/stop as needed
+  initLiquidBackground();
+
+  // Start chrome
+  if (type === 'chrome' && typeof createLiquidChrome === 'function') {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced && chromeBg) {
+      chromeBg.classList.remove('hidden');
+      document.body.classList.add('liquid-bg-active');
+      _chromeCleanup = createLiquidChrome(chromeBg, {
+        color: '#ffffff',
+        speed: 0.2,
+        amplitude: 0.3,
+        detail: 4,
+        thickness: 1,
+        interactive: true,
+        intro: true,
+      });
+    }
+  }
+
+  // Update hint
+  if (ui.backgroundAnimHint) {
+    const mobile = isMobileDevice();
+    const hints = {
+      off:    '',
+      chrome: 'Liquid chrome effect. WebGL — off by default on phones.' + (mobile ? ' Try it above.' : ''),
+      liquid: 'Fluid animation. WebGL — off by default on phones.' + (mobile ? ' Try it above.' : ''),
+    };
+    const text = hints[type] || '';
+    ui.backgroundAnimHint.textContent = text;
+    ui.backgroundAnimHint.classList.toggle('hidden', !text);
+  }
+}
+
+function initBackgroundAnim() {
+  const type = state.userSettings?.backgroundAnim || 'off';
+  if (ui.backgroundAnimSelect) ui.backgroundAnimSelect.value = type;
+  setBackgroundAnim(type);
+}
 
 function initElasticMeshLogo(withIntro) {
   if (typeof createElasticMesh !== 'function') return;
