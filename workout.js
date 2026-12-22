@@ -323,7 +323,7 @@ function renderExerciseHistoryChart(container, points) {
   const padY = 22;
   const values = points.map((p) => p.volume);
   const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
+  const min = Math.max(0, Math.min(...values) - 30);
   const range = Math.max(max - min, 1);
   const plotW = width - padX * 2;
   const plotH = height - padY * 2;
@@ -343,7 +343,7 @@ function renderExerciseHistoryChart(container, points) {
       <polyline points="${polyline}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
       ${dots}
       <text x="${padX}" y="${padY - 4}" fill="var(--muted)" font-size="10">${max} kg</text>
-      <text x="${padX}" y="${height - padY + 14}" fill="var(--muted)" font-size="10">${min} kg</text>
+      <text x="${padX}" y="${height - padY + 14}" fill="var(--muted)" font-size="10">${Math.round(min)} kg</text>
     </svg>
   `;
 }

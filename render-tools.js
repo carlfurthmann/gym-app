@@ -83,7 +83,7 @@ function renderWeightProgressionChart(container, points) {
   const values = validPoints.map((p) => p.weight);
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const yMin = Math.max(0, Math.floor((min - 10) / 5) * 5);
+  const yMin = Math.max(0, Math.floor((min - 30) / 5) * 5);
   const yMax = Math.ceil((max + 5) / 5) * 5;
   const range = Math.max(yMax - yMin, 1);
   const plotW = width - padX * 2;
