@@ -133,8 +133,8 @@ const ui = {
   saveProfileBtn: document.getElementById("saveProfileBtn"),
   autoProgressionToggle: document.getElementById("autoProgressionToggle"),
   darkModeToggle: document.getElementById("darkModeToggle"),
-  liquidBackgroundToggle: document.getElementById("liquidBackgroundToggle"),
-  liquidBackgroundHint: document.getElementById("liquidBackgroundHint"),
+  backgroundAnimationSelect: document.getElementById("backgroundAnimationSelect"),
+  backgroundAnimationHint: document.getElementById("backgroundAnimationHint"),
   elasticMeshToggle: document.getElementById("elasticMeshToggle"),
   elasticMeshHint: document.getElementById("elasticMeshHint"),
   themeSwatches: document.getElementById("themeSwatches"),
@@ -265,8 +265,8 @@ function setup() {
     saveState();
   });
   ui.darkModeToggle?.addEventListener("change", () => setDarkMode(ui.darkModeToggle.checked));
-  ui.liquidBackgroundToggle?.addEventListener("change", () => setLiquidBackground(ui.liquidBackgroundToggle.checked));
-  initLiquidBackground();
+  ui.backgroundAnimationSelect?.addEventListener("change", () => setBackgroundAnimation(ui.backgroundAnimationSelect.value));
+  initBackgroundAnimation();
   startReminderChecks();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkReminders();
@@ -381,6 +381,46 @@ function setup() {
 }
 
 setup();
+
+const BG_HINTS = {
+  off:       '',
+  aurora:    'Subtle animated colour glow — CSS only, works on all devices.',
+  particles: 'Floating dots that match your colour theme. Light on performance.',
+  liquid:    'Fluid simulation using WebGL. Off by default on phones.',
+};
+
+function setBackgroundAnimation(type) {
+  state.userSettings = state.userSettings || {};
+  state.userSettings.backgroundAnimation = type;
+  state.userSettings.liquidBackground = type === 'liquid';
+  saveState();
+  if (ui.backgroundAnimationSelect) ui.backgroundAnimationSelect.value = type;
+  if (ui.backgroundAnimationHint) {
+    const hint = BG_HINTS[type] || '';
+    const mobile = isMobileDevice();
+    const extra = mobile && type === 'liquid' ? ' Off by default on phones for performance.' : '';
+    ui.backgroundAnimationHint.textContent = hint + extra;
+    ui.backgroundAnimationHint.classList.toggle('hidden', !hint);
+  }
+  // Stop everything first
+  document.body.classList.remove('aurora-bg-active', 'particles-bg-active');
+  if (typeof stopParticlesBackground === 'function') stopParticlesBackground();
+  initLiquidBackground();
+  // Start chosen animation
+  if (type === 'aurora') {
+    document.body.classList.add('aurora-bg-active');
+  } else if (type === 'particles') {
+    document.body.classList.add('particles-bg-active');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (typeof startParticlesBackground === 'function') startParticlesBackground();
+    }
+  }
+}
+
+function initBackgroundAnimation() {
+  const type = state.userSettings?.backgroundAnimation || 'off';
+  setBackgroundAnimation(type);
+}
 
 function initElasticMeshLogo(withIntro) {
   if (typeof createElasticMesh !== 'function') return;
