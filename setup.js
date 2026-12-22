@@ -131,9 +131,6 @@ const ui = {
   plateTargetInput: document.getElementById("plateTargetInput"),
   plateBarInput: document.getElementById("plateBarInput"),
   plateResult: document.getElementById("plateResult"),
-  oneRmWeightInput: document.getElementById("oneRmWeightInput"),
-  oneRmRepsInput: document.getElementById("oneRmRepsInput"),
-  oneRmResult: document.getElementById("oneRmResult"),
   progressionExerciseSelect: document.getElementById("progressionExerciseSelect"),
   progressionChartContainer: document.getElementById("progressionChartContainer"),
   progressionChart: document.getElementById("progressionChart"),
@@ -268,8 +265,6 @@ function setup() {
   });
   ui.plateTargetInput?.addEventListener("input", renderPlateCalculator);
   ui.plateBarInput?.addEventListener("input", renderPlateCalculator);
-  ui.oneRmWeightInput?.addEventListener("input", renderOneRmEstimator);
-  ui.oneRmRepsInput?.addEventListener("input", renderOneRmEstimator);
   ui.progressionExerciseSelect?.addEventListener("change", renderProgressionChart);
   ui.autoProgressionToggle?.addEventListener("change", () => {
     state.userSettings.autoProgressionEnabled = ui.autoProgressionToggle.checked;

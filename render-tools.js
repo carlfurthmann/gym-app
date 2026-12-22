@@ -50,30 +50,6 @@ function renderPlateCalculator() {
     ${leftoverNote}`;
 }
 
-function renderOneRmEstimator() {
-  if (!ui.oneRmResult) return;
-  const weight = parseFloat(ui.oneRmWeightInput?.value);
-  const reps = parseInt(ui.oneRmRepsInput?.value, 10);
-
-  if (!weight || !reps || weight <= 0 || reps <= 0) { ui.oneRmResult.innerHTML = ""; return; }
-
-  if (reps === 1) {
-    ui.oneRmResult.innerHTML = `<p class="tool-result-main">1RM: ${weight} kg — that's already a single.</p>`;
-    return;
-  }
-
-  const oneRm = Math.round(weight * (1 + reps / 30));
-  const pcts = [100, 95, 90, 85, 80, 75, 70, 65, 60];
-  const rows = pcts.map((pct) => {
-    const kg = Math.round(oneRm * pct / 100 * 4) / 4;
-    return `<tr><td>${pct}%</td><td><strong>${kg} kg</strong></td></tr>`;
-  }).join("");
-
-  ui.oneRmResult.innerHTML = `
-    <p class="tool-result-main">Estimated 1RM: ${oneRm} kg</p>
-    <table class="rm-table">${rows}</table>
-    <p class="muted">Epley formula · ${weight} kg × ${reps} reps</p>`;
-}
 
 function renderProgressionExerciseSelect() {
   if (!ui.progressionExerciseSelect) return;
