@@ -69,24 +69,6 @@ function navHighlightForPage(pageId) {
   return pageId;
 }
 
-function showYouPanel(panelId) {
-  if (!YOU_PANELS.includes(panelId)) return;
-  activeYouPanel = panelId;
-  YOU_PANELS.forEach((id) => {
-    document.getElementById(id)?.classList.toggle("hidden", id !== panelId);
-  });
-  ui.youSubnavButtons?.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.youPanel === panelId);
-  });
-}
-
-function setPlanEditMode(open) {
-  planEditMode = open;
-  ui.planSimpleView?.classList.toggle("hidden", open);
-  ui.planEditView?.classList.toggle("hidden", !open);
-  ui.openPlanEditBtn?.classList.toggle("hidden", open);
-  ui.closePlanEditBtn?.classList.toggle("hidden", !open);
-}
 
 function setHomeStatsExpanded(open) {
   homeStatsExpanded = open;
@@ -142,27 +124,12 @@ function navigateToPage(pageId, options = {}) {
     b.classList.toggle("active", pageId === "profilePage");
   });
   ui.pages.forEach((p) => p.classList.toggle("hidden", p.id !== pageId));
-  if (pageId === "profilePage") showYouPanel(options.youPanel || activeYouPanel || "youProfilePanel");
-  if (pageId === "planPage" && options.openPlanEdit) setPlanEditMode(true);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderNav() {
   document.querySelectorAll("[data-page-target]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.pageTarget;
-      if (target === "planPage" && btn.classList.contains("link-btn")) {
-        navigateToPage("planPage", { openPlanEdit: true });
-        return;
-      }
-      navigateToPage(target);
-    });
-  });
-  ui.youSubnavButtons?.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      showYouPanel(btn.dataset.youPanel);
-      navigateToPage("profilePage", { youPanel: btn.dataset.youPanel });
-    });
+    btn.addEventListener("click", () => navigateToPage(btn.dataset.pageTarget));
   });
 }
 

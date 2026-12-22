@@ -1162,6 +1162,27 @@ h2, h3, p {
   margin-bottom: 20px;
 }
 
+.plan-editor-header > label:first-child {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.plate-calculator-details {
+  cursor: pointer;
+}
+
+.plate-calculator-details summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+  padding: 2px 0;
+}
+
+.plate-calculator-details[open] summary {
+  margin-bottom: 4px;
+}
+
 .plan-editor-actions {
   display: flex;
   flex-wrap: wrap;

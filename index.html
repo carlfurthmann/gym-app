@@ -25,7 +25,7 @@
           <nav class="site-nav" aria-label="Main">
             <button class="nav-btn active" data-page-target="homePage" type="button">Today</button>
             <button class="nav-btn" data-page-target="planPage" type="button">Plan</button>
-            <button class="nav-btn" data-page-target="toolsPage" type="button">Tools</button>
+            <button class="nav-btn" data-page-target="toolsPage" type="button">Progress</button>
             <button class="nav-btn nav-btn-you" data-page-target="profilePage" type="button">You</button>
           </nav>
           <div class="site-actions">
@@ -210,17 +210,94 @@
         </section>
 
         <section id="planPage" class="page hidden">
-          <div class="page-header plan-page-header">
-            <div class="page-header-main">
-              <h1>Plan</h1>
-              <p class="muted">Your weekly rotation and schedule.</p>
-            </div>
-            <div class="plan-header-actions">
-              <button id="openPlanEditBtn" class="btn primary" type="button">Edit workouts</button>
-              <button id="closePlanEditBtn" class="btn ghost hidden" type="button">← Back to schedule</button>
-            </div>
+          <div class="page-header">
+            <h1>Plan</h1>
+            <p class="muted">Edit your workouts and weekly schedule.</p>
           </div>
-          <div id="planSimpleView" class="plan-layout plan-simple-layout">
+          <div class="plan-layout">
+            <div class="content-section plan-editor-panel">
+              <div class="plan-editor-header">
+                <label id="daySelectLabel" for="editWorkoutSelect">Edit workout</label>
+                <select id="editWorkoutSelect"></select>
+                <div id="workoutNamePanel" class="create-workout-panel hidden">
+                  <label id="workoutNameLabel" for="workoutNameInput">Workout name</label>
+                  <input id="workoutNameInput" type="text" placeholder="e.g. Chest &amp; Arms" />
+                  <button id="saveWorkoutNameBtn" class="btn ghost" type="button">Save name</button>
+                </div>
+                <div class="plan-editor-actions">
+                  <div class="plan-preview-day">
+                    <label for="daySelect">Preview day</label>
+                    <select id="daySelect"></select>
+                  </div>
+                  <button id="duplicateWorkoutBtn" class="btn ghost" type="button">Duplicate workout</button>
+                  <button id="deleteWorkoutBtn" class="btn ghost danger-text" type="button">Delete workout</button>
+                </div>
+              </div>
+              <div class="plan-exercises-section">
+                <div class="plan-exercises-toggle-row">
+                  <button id="togglePlanExercisesBtn" class="btn ghost" type="button" aria-expanded="false">
+                    Show exercises
+                  </button>
+                  <p id="planExerciseSummary" class="muted"></p>
+                </div>
+                <div id="planExercisesBlock" class="plan-exercises-block hidden">
+                  <div id="editorList" class="editor-list"></div>
+                </div>
+              </div>
+              <div class="plan-add-exercise">
+                <h4 class="plan-subheading">Add exercise</h4>
+                <form id="addExerciseForm" class="add-form">
+                  <select id="addWorkoutSelect" class="hidden" required aria-hidden="true" tabindex="-1"></select>
+                  <label for="exerciseKindInput">Type</label>
+                  <select id="exerciseKindInput">
+                    <option value="weights">Weights</option>
+                    <option value="cardio">Cardio</option>
+                  </select>
+                  <div id="cardioPresetRow" class="hidden">
+                    <label for="cardioPresetSelect">Cardio exercise</label>
+                    <select id="cardioPresetSelect">
+                      <option value="stairmaster">Stairmaster</option>
+                      <option value="cycling">Cycling</option>
+                      <option value="treadmill">Treadmill</option>
+                      <option value="rowing">Rowing</option>
+                      <option value="elliptical">Elliptical</option>
+                      <option value="custom">Other cardio</option>
+                    </select>
+                  </div>
+                  <div id="exerciseNameField">
+                    <label for="exerciseNameInput">Exercise name</label>
+                    <input id="exerciseNameInput" type="text" placeholder="e.g. Incline Dumbbell Press" required />
+                  </div>
+                  <div id="weightsFieldsRow" class="editor-grid">
+                    <div>
+                      <label for="exerciseWeightInput">Weight (kg)</label>
+                      <input id="exerciseWeightInput" type="text" inputmode="decimal" placeholder="36" />
+                    </div>
+                    <div>
+                      <label for="exerciseRepsInput">Reps</label>
+                      <input id="exerciseRepsInput" type="text" placeholder="6" />
+                    </div>
+                    <div>
+                      <label for="exerciseSetsInput">Sets</label>
+                      <input id="exerciseSetsInput" type="text" inputmode="numeric" placeholder="3" />
+                    </div>
+                  </div>
+                  <div id="cardioFieldsRow" class="editor-grid hidden">
+                    <div>
+                      <label for="cardioMinutesInput">Time (minutes)</label>
+                      <input id="cardioMinutesInput" type="text" inputmode="numeric" placeholder="20" />
+                    </div>
+                    <div>
+                      <label for="cardioDifficultyInput">Difficulty / level</label>
+                      <input id="cardioDifficultyInput" type="text" placeholder="e.g. 8 or medium" />
+                    </div>
+                  </div>
+                  <label for="exerciseNoteInput">Note (optional)</label>
+                  <input id="exerciseNoteInput" type="text" placeholder="e.g. Machine 4" />
+                  <button type="submit" class="btn primary">Add exercise</button>
+                </form>
+              </div>
+            </div>
             <div class="content-section">
               <h3>This week</h3>
               <div id="rotationWorkoutList" class="rotation-list"></div>
@@ -235,94 +312,6 @@
               <div id="weeklyDaySchedule" class="weekly-schedule"></div>
             </div>
           </div>
-          <div id="planEditView" class="plan-layout plan-edit-layout hidden">
-            <div class="plan-col plan-col-full">
-              <div class="content-section plan-editor-panel">
-                <h3>Workout editor</h3>
-                <div class="plan-editor-header">
-                  <label id="daySelectLabel" for="editWorkoutSelect">Workout</label>
-                  <select id="editWorkoutSelect"></select>
-                  <div id="workoutNamePanel" class="create-workout-panel hidden">
-                    <label id="workoutNameLabel" for="workoutNameInput">Workout name</label>
-                    <input id="workoutNameInput" type="text" placeholder="e.g. Chest &amp; Arms" />
-                    <button id="saveWorkoutNameBtn" class="btn ghost" type="button">Save name</button>
-                  </div>
-                  <div class="plan-editor-actions">
-                    <div class="plan-preview-day">
-                      <label for="daySelect">Preview day</label>
-                      <select id="daySelect"></select>
-                    </div>
-                    <button id="duplicateWorkoutBtn" class="btn ghost" type="button">Duplicate workout</button>
-                    <button id="deleteWorkoutBtn" class="btn ghost danger-text" type="button">Delete workout</button>
-                  </div>
-                </div>
-                <div class="plan-exercises-section">
-                  <div class="plan-exercises-toggle-row">
-                    <button id="togglePlanExercisesBtn" class="btn ghost" type="button" aria-expanded="false">
-                      Show exercises
-                    </button>
-                    <p id="planExerciseSummary" class="muted"></p>
-                  </div>
-                  <div id="planExercisesBlock" class="plan-exercises-block hidden">
-                    <div id="editorList" class="editor-list"></div>
-                  </div>
-                </div>
-                <div class="plan-add-exercise">
-                  <h4 class="plan-subheading">Add exercise</h4>
-                  <form id="addExerciseForm" class="add-form">
-                    <select id="addWorkoutSelect" class="hidden" required aria-hidden="true" tabindex="-1"></select>
-                    <label for="exerciseKindInput">Type</label>
-                    <select id="exerciseKindInput">
-                      <option value="weights">Weights</option>
-                      <option value="cardio">Cardio</option>
-                    </select>
-                    <div id="cardioPresetRow" class="hidden">
-                      <label for="cardioPresetSelect">Cardio exercise</label>
-                      <select id="cardioPresetSelect">
-                        <option value="stairmaster">Stairmaster</option>
-                        <option value="cycling">Cycling</option>
-                        <option value="treadmill">Treadmill</option>
-                        <option value="rowing">Rowing</option>
-                        <option value="elliptical">Elliptical</option>
-                        <option value="custom">Other cardio</option>
-                      </select>
-                    </div>
-                    <div id="exerciseNameField">
-                      <label for="exerciseNameInput">Exercise name</label>
-                      <input id="exerciseNameInput" type="text" placeholder="e.g. Incline Dumbbell Press" required />
-                    </div>
-                    <div id="weightsFieldsRow" class="editor-grid">
-                      <div>
-                        <label for="exerciseWeightInput">Weight (kg)</label>
-                        <input id="exerciseWeightInput" type="text" inputmode="decimal" placeholder="36" />
-                      </div>
-                      <div>
-                        <label for="exerciseRepsInput">Reps</label>
-                        <input id="exerciseRepsInput" type="text" placeholder="6" />
-                      </div>
-                      <div>
-                        <label for="exerciseSetsInput">Sets</label>
-                        <input id="exerciseSetsInput" type="text" inputmode="numeric" placeholder="3" />
-                      </div>
-                    </div>
-                    <div id="cardioFieldsRow" class="editor-grid hidden">
-                      <div>
-                        <label for="cardioMinutesInput">Time (minutes)</label>
-                        <input id="cardioMinutesInput" type="text" inputmode="numeric" placeholder="20" />
-                      </div>
-                      <div>
-                        <label for="cardioDifficultyInput">Difficulty / level</label>
-                        <input id="cardioDifficultyInput" type="text" placeholder="e.g. 8 or medium" />
-                      </div>
-                    </div>
-                    <label for="exerciseNoteInput">Note (optional)</label>
-                    <input id="exerciseNoteInput" type="text" placeholder="e.g. Machine 4" />
-                    <button type="submit" class="btn primary">Add exercise</button>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section id="profilePage" class="page hidden">
@@ -331,13 +320,6 @@
             <p id="profileEmailLine" class="muted">Not signed in</p>
             <p id="profileSummaryLine" class="counter-text"></p>
           </div>
-          <nav class="you-subnav" aria-label="Profile sections">
-            <button class="you-subnav-btn active" data-you-panel="youProfilePanel" type="button">Profile</button>
-            <button class="you-subnav-btn" data-you-panel="youRecordsPanel" type="button">Records</button>
-            <button class="you-subnav-btn" data-you-panel="youCalendarPanel" type="button">Calendar</button>
-          </nav>
-
-          <div id="youProfilePanel" class="you-panel">
           <div class="profile-layout">
             <div class="content-section">
               <h3>About you</h3>
@@ -346,14 +328,6 @@
               <label for="profileBodyWeight">Body weight (kg)</label>
               <input id="profileBodyWeight" type="text" inputmode="decimal" placeholder="e.g. 78" />
               <button id="saveProfileBtn" class="btn primary" type="button">Save profile</button>
-            </div>
-            <div class="content-section">
-              <h3>Data &amp; backup</h3>
-              <p class="muted">Export everything stored on this device — free, runs in your browser.</p>
-              <div class="export-actions">
-                <button id="exportJsonBtn" class="btn ghost" type="button">Export JSON</button>
-                <button id="exportCsvBtn" class="btn ghost" type="button">Export CSV</button>
-              </div>
             </div>
             <div class="content-section">
               <h3>Appearance</h3>
@@ -375,7 +349,7 @@
                 <span>Auto-progression</span>
                 <input id="autoProgressionToggle" type="checkbox" />
               </label>
-              <p class="muted">When on, completing a workout automatically adds the per-exercise increment to the weight in your plan. Set the increment per exercise in <strong>Plan → Edit workouts</strong>. Leave an exercise's increment blank to skip it. To change which exercises are in a workout, use Plan → Edit workouts.</p>
+              <p class="muted">When on, completing a workout automatically adds the per-exercise increment to the weight in your plan. Set the increment per exercise in Plan. Leave an exercise's increment blank to skip it.</p>
             </div>
             <div class="content-section">
               <h3>Reminders</h3>
@@ -412,10 +386,23 @@
                 </div>
               </div>
             </div>
+            <div class="content-section">
+              <h3>Data &amp; backup</h3>
+              <p class="muted">Export everything stored on this device — free, runs in your browser.</p>
+              <div class="export-actions">
+                <button id="exportJsonBtn" class="btn ghost" type="button">Export JSON</button>
+                <button id="exportCsvBtn" class="btn ghost" type="button">Export CSV</button>
+              </div>
+            </div>
           </div>
+        </section>
+
+        <section id="toolsPage" class="page hidden">
+          <div class="page-header">
+            <h1>Progress</h1>
+            <p class="muted">Your training history and records.</p>
           </div>
 
-          <div id="youRecordsPanel" class="you-panel hidden">
           <p class="muted you-panel-lead">Tap an exercise to see its history. Volume PRs update when you complete a workout.</p>
           <div id="exerciseHistoryPanel" class="exercise-history-panel content-section hidden">
             <div class="exercise-history-head">
@@ -443,12 +430,10 @@
               <div id="recordsAllList" class="records-list"></div>
             </div>
           </div>
-          </div>
 
-          <div id="youCalendarPanel" class="you-panel hidden">
-          <p class="muted you-panel-lead">Green = done, red = missed, muted = rest.</p>
           <div class="calendar-layout">
             <div class="content-section calendar-side">
+              <h3>Calendar</h3>
               <label for="pastDateInput">Mark past day</label>
               <input id="pastDateInput" type="date" />
               <div class="attendance-buttons">
@@ -468,29 +453,6 @@
               <div id="calendarGrid" class="calendar-grid"></div>
             </div>
           </div>
-          </div>
-        </section>
-
-        <section id="toolsPage" class="page hidden">
-          <div class="page-header">
-            <h1>Tools</h1>
-            <p class="muted">Calculators and progress tracking.</p>
-          </div>
-
-          <div class="content-section">
-            <h3>Plate calculator</h3>
-            <div class="form-row-inline">
-              <div>
-                <label for="plateTargetInput">Target weight (kg)</label>
-                <input id="plateTargetInput" type="number" inputmode="decimal" placeholder="e.g. 100" />
-              </div>
-              <div>
-                <label for="plateBarInput">Bar (kg)</label>
-                <input id="plateBarInput" type="number" inputmode="decimal" placeholder="20" value="20" />
-              </div>
-            </div>
-            <div id="plateResult" class="tool-result"></div>
-          </div>
 
           <div class="content-section">
             <h3>Exercise progression</h3>
@@ -503,20 +465,35 @@
           </div>
 
           <div class="content-section">
-            <h3>Body weight history</h3>
-            <p class="muted">Updated each time you save a new weight in Profile.</p>
+            <h3>Body weight</h3>
+            <p class="muted">Updated each time you save a new weight in You.</p>
             <div id="bwChartContainer" class="bw-chart-container hidden">
               <div id="bwChart" role="img" aria-label="Body weight history chart"></div>
               <button id="resetBwHistoryBtn" class="btn ghost" type="button" style="margin-top:6px;font-size:0.8rem">Reset weight history</button>
             </div>
           </div>
+
+          <details class="content-section plate-calculator-details">
+            <summary>Plate calculator</summary>
+            <div class="form-row-inline" style="margin-top:12px">
+              <div>
+                <label for="plateTargetInput">Target weight (kg)</label>
+                <input id="plateTargetInput" type="number" inputmode="decimal" placeholder="e.g. 100" />
+              </div>
+              <div>
+                <label for="plateBarInput">Bar (kg)</label>
+                <input id="plateBarInput" type="number" inputmode="decimal" placeholder="20" value="20" />
+              </div>
+            </div>
+            <div id="plateResult" class="tool-result"></div>
+          </details>
         </section>
       </main>
 
       <nav class="bottom-nav" aria-label="Main mobile">
         <button class="nav-btn active" data-page-target="homePage" type="button">Today</button>
         <button class="nav-btn" data-page-target="planPage" type="button">Plan</button>
-        <button class="nav-btn" data-page-target="toolsPage" type="button">Tools</button>
+        <button class="nav-btn" data-page-target="toolsPage" type="button">Progress</button>
         <button class="nav-btn" data-page-target="profilePage" type="button">You</button>
       </nav>
     </div>

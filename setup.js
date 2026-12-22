@@ -55,16 +55,11 @@ const ui = {
   dismissStarterBannerBtn: document.getElementById("dismissStarterBannerBtn"),
   toggleHomeStatsBtn: document.getElementById("toggleHomeStatsBtn"),
   homeMoreStats: document.getElementById("homeMoreStats"),
-  planSimpleView: document.getElementById("planSimpleView"),
-  planEditView: document.getElementById("planEditView"),
-  openPlanEditBtn: document.getElementById("openPlanEditBtn"),
-  closePlanEditBtn: document.getElementById("closePlanEditBtn"),
   workoutCompleteDialog: document.getElementById("workoutCompleteDialog"),
   workoutCompleteTitle: document.getElementById("workoutCompleteTitle"),
   workoutCompleteMessage: document.getElementById("workoutCompleteMessage"),
   workoutCompleteStreak: document.getElementById("workoutCompleteStreak"),
   workoutCompleteHomeBtn: document.getElementById("workoutCompleteHomeBtn"),
-  youSubnavButtons: Array.from(document.querySelectorAll(".you-subnav-btn")),
   syncStatus: document.getElementById("syncStatus"),
   syncLoggedOut: document.getElementById("syncLoggedOut"),
   syncLoggedIn: document.getElementById("syncLoggedIn"),
@@ -166,13 +161,10 @@ const ui = {
   volumeTrendChart: document.getElementById("volumeTrendChart")
 };
 
-const YOU_PANELS = ["youProfilePanel", "youRecordsPanel", "youCalendarPanel"];
 let upcomingPreviewVisible = false;
 let homeStatsExpanded = true;
 let showPrsOnly = false;
 let planExercisesExpanded = false;
-let planEditMode = false;
-let activeYouPanel = "youProfilePanel";
 let selectedExerciseHistoryName = null;
 let reminderCheckInterval = null;
 let exercisesExpanded = false;
@@ -314,8 +306,6 @@ function setup() {
   });
   ui.toggleHomeStatsBtn?.addEventListener("click", () => setHomeStatsExpanded(!homeStatsExpanded));
   ui.dismissStarterBannerBtn?.addEventListener("click", dismissStarterPlanBanner);
-  ui.openPlanEditBtn?.addEventListener("click", () => setPlanEditMode(true));
-  ui.closePlanEditBtn?.addEventListener("click", () => setPlanEditMode(false));
   ui.sessionNoteInput?.addEventListener("input", saveSessionNote);
   ui.exportJsonBtn?.addEventListener("click", exportJson);
   ui.exportCsvBtn?.addEventListener("click", exportCsv);
