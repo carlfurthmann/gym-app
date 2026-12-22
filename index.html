@@ -14,7 +14,6 @@
   </head>
   <body>
     <div id="liquidEtherBg" class="liquid-ether-bg hidden" aria-hidden="true"></div>
-    <canvas id="particlesBg" class="particles-bg hidden" aria-hidden="true"></canvas>
 
     <div class="app-shell">
       <header class="site-header">
@@ -337,15 +336,10 @@
                 <input id="darkModeToggle" type="checkbox" />
               </label>
               <label class="toggle-row">
-                <span>Background animation</span>
-                <select id="backgroundAnimationSelect">
-                  <option value="off">Off</option>
-                  <option value="aurora">Aurora</option>
-                  <option value="particles">Particles</option>
-                  <option value="liquid">Liquid (WebGL)</option>
-                </select>
+                <span>Animated background</span>
+                <input id="liquidBackgroundToggle" type="checkbox" />
               </label>
-              <p id="backgroundAnimationHint" class="muted hidden"></p>
+              <p id="liquidBackgroundHint" class="muted hidden">Uses WebGL — off by default on phones for performance.</p>
               <label class="toggle-row">
                 <span>3D logo</span>
                 <input id="elasticMeshToggle" type="checkbox" />
@@ -595,7 +589,6 @@
     <script src="https://cdn.jsdelivr.net/npm/three@0.130.1/build/three.min.js"></script>
     <script src="config.js"></script>
     <script src="liquid-ether.js"></script>
-    <script src="particles-bg.js"></script>
     <script src="elastic-mesh.js"></script>
     <script src="constants.js"></script>
     <script src="utils.js"></script>

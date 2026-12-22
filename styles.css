@@ -35,51 +35,8 @@ body {
 }
 
 body.liquid-bg-active,
-body.liquid-bg-fallback,
-body.particles-bg-active {
+body.liquid-bg-fallback {
   background: color-mix(in srgb, var(--bg) 72%, #000);
-}
-
-/* Particles canvas */
-.particles-bg {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* Aurora background */
-@keyframes aurora-drift {
-  0%   { transform: scale(1)    translateY(0);   opacity: 0.65; }
-  40%  { transform: scale(1.06) translateY(-3%); opacity: 1;    }
-  70%  { transform: scale(0.97) translateY(2%);  opacity: 0.75; }
-  100% { transform: scale(1.03) translateY(-1%); opacity: 0.9;  }
-}
-
-body.aurora-bg-active::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 110% 65% at 15% 25%, color-mix(in srgb, var(--gym-primary) 22%, transparent), transparent 65%),
-    radial-gradient(ellipse 85% 75% at 88% 78%, color-mix(in srgb, var(--gym-secondary) 18%, transparent), transparent 62%),
-    radial-gradient(ellipse 70% 55% at 52% 50%, color-mix(in srgb, var(--gym-primary) 10%, transparent), transparent 70%);
-  animation: aurora-drift 16s ease-in-out infinite alternate;
-}
-
-:root:not(.dark) body.aurora-bg-active::before {
-  background:
-    radial-gradient(ellipse 110% 65% at 15% 25%, color-mix(in srgb, var(--gym-primary) 14%, transparent), transparent 65%),
-    radial-gradient(ellipse 85% 75% at 88% 78%, color-mix(in srgb, var(--gym-secondary) 11%, transparent), transparent 62%),
-    radial-gradient(ellipse 70% 55% at 52% 50%, color-mix(in srgb, var(--gym-primary) 7%, transparent), transparent 70%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.aurora-bg-active::before { animation: none; }
 }
 
 :root:not(.dark) body.liquid-bg-active,

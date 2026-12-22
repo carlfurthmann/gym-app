@@ -61,7 +61,7 @@ function getLiquidEtherOptions() {
 
 function initLiquidBackground() {
   const mount = document.getElementById("liquidEtherBg");
-  const enabled = state.userSettings?.backgroundAnimation === 'liquid';
+  const enabled = Boolean(state.userSettings?.liquidBackground);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (liquidEtherInstance) {
@@ -330,21 +330,10 @@ function migrateState(parsed) {
   };
   const defaultLiquidBg = !isMobileDevice();
   const creatineReminder = s.userSettings?.reminders?.creatine || {};
-  const BG_OPTIONS = ['off', 'liquid', 'particles', 'aurora'];
-  // Migrate old liquidBackground boolean → backgroundAnimation string
-  let defaultBg;
-  if (s.userSettings?.backgroundAnimation && BG_OPTIONS.includes(s.userSettings.backgroundAnimation)) {
-    defaultBg = s.userSettings.backgroundAnimation;
-  } else if (s.userSettings?.liquidBackground !== undefined) {
-    defaultBg = s.userSettings.liquidBackground ? 'liquid' : 'off';
-  } else {
-    defaultBg = defaultLiquidBg ? 'liquid' : 'off';
-  }
   s.userSettings = {
     colorTheme: THEME_OPTIONS.some((t) => t.id === s.userSettings?.colorTheme) ? s.userSettings.colorTheme : "purple",
     darkMode: s.userSettings?.darkMode !== undefined ? Boolean(s.userSettings.darkMode) : true,
-    liquidBackground: defaultBg === 'liquid',
-    backgroundAnimation: defaultBg,
+    liquidBackground: s.userSettings?.liquidBackground !== undefined ? Boolean(s.userSettings.liquidBackground) : defaultLiquidBg,
     elasticMesh: s.userSettings?.elasticMesh !== undefined ? Boolean(s.userSettings.elasticMesh) : defaultLiquidBg,
     starterPlanApplied: Boolean(s.userSettings?.starterPlanApplied),
     starterPlanBanner: s.userSettings?.starterPlanBanner !== undefined ? Boolean(s.userSettings.starterPlanBanner) : false,
