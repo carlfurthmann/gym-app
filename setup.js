@@ -381,6 +381,7 @@ function setup() {
 }
 
 let _chromeCleanup = null;
+let _chromeThemeListener = null;
 
 setup();
 
@@ -392,6 +393,7 @@ function setBackgroundAnim(type) {
   if (ui.backgroundAnimSelect) ui.backgroundAnimSelect.value = type;
 
   // Stop chrome if running
+  if (_chromeThemeListener) { window.removeEventListener('colorscheme:changed', _chromeThemeListener); _chromeThemeListener = null; }
   if (_chromeCleanup) { _chromeCleanup(); _chromeCleanup = null; }
   const chromeBg = document.getElementById('liquidChromeBg');
   if (chromeBg) chromeBg.classList.add('hidden');
@@ -400,22 +402,7 @@ function setBackgroundAnim(type) {
   initLiquidBackground();
 
   // Start chrome
-  if (type === 'chrome' && typeof createLiquidChrome === 'function') {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced && chromeBg) {
-      chromeBg.classList.remove('hidden');
-      document.body.classList.add('liquid-bg-active');
-      _chromeCleanup = createLiquidChrome(chromeBg, {
-        color: '#ffffff',
-        speed: 0.2,
-        amplitude: 0.3,
-        detail: 4,
-        thickness: 1,
-        interactive: true,
-        intro: true,
-      });
-    }
-  }
+  if (type === 'chrome') _startChrome(true);
 
   // Update hint
   if (ui.backgroundAnimHint) {
@@ -435,6 +422,29 @@ function initBackgroundAnim() {
   const type = state.userSettings?.backgroundAnim || 'off';
   if (ui.backgroundAnimSelect) ui.backgroundAnimSelect.value = type;
   setBackgroundAnim(type);
+}
+
+function _startChrome(withIntro) {
+  if (_chromeThemeListener) { window.removeEventListener('colorscheme:changed', _chromeThemeListener); _chromeThemeListener = null; }
+  if (_chromeCleanup) { _chromeCleanup(); _chromeCleanup = null; }
+  if (typeof createLiquidChrome !== 'function') return;
+  const chromeBg = document.getElementById('liquidChromeBg');
+  if (!chromeBg) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const color = cssThemeVar('--gym-primary', '#7C3AED');
+  chromeBg.classList.remove('hidden');
+  document.body.classList.add('liquid-bg-active');
+  _chromeCleanup = createLiquidChrome(chromeBg, {
+    color,
+    speed: 0.2,
+    amplitude: 0.3,
+    detail: 4,
+    thickness: 1,
+    interactive: true,
+    intro: withIntro !== false,
+  });
+  _chromeThemeListener = () => _startChrome(false);
+  window.addEventListener('colorscheme:changed', _chromeThemeListener);
 }
 
 function initElasticMeshLogo(withIntro) {
