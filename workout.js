@@ -283,20 +283,24 @@ function renderWeeklySummary() {
   if (ui.weeklyVolumeCompare) ui.weeklyVolumeCompare.textContent = formatWeeklyVolumeCompare(thisWeekKg, lastWeekKg);
 }
 
-function getExerciseHistoryPoints(exerciseName) {
+function getExerciseHistoryPoints(exerciseName, mode = "volume") {
   const points = [];
   (state.workoutSessions || []).forEach((session) => {
     session.exercises.forEach((ex) => {
       if (ex.name !== exerciseName || isCardioExercise(ex)) return;
-      const volume = exerciseVolume(ex);
-      const weight = parseFirstNumber(ex.weight);
-      if (volume <= 0 && weight <= 0) return;
-      points.push({
-        dateKey: session.dateKey,
-        volume,
-        weight,
-        info: formatExerciseInfo(ex)
-      });
+      if (mode === "weight") {
+        let maxW = parseFirstNumber(ex.weight) || 0;
+        if (ex.setLog && ex.setLog.length) {
+          ex.setLog.forEach((s) => { const w = parseFirstNumber(s.weight); if (w > maxW) maxW = w; });
+        }
+        if (maxW <= 0) return;
+        points.push({ dateKey: session.dateKey, volume: maxW, weight: maxW, info: `${maxW} kg` });
+      } else {
+        const volume = exerciseVolume(ex);
+        const weight = parseFirstNumber(ex.weight);
+        if (volume <= 0 && weight <= 0) return;
+        points.push({ dateKey: session.dateKey, volume, weight, info: formatExerciseInfo(ex) });
+      }
     });
   });
   const byDate = new Map();
@@ -344,15 +348,16 @@ function renderExerciseHistoryChart(container, points) {
   `;
 }
 
-function showExerciseHistory(exerciseName) {
+function showExerciseHistory(exerciseName, mode = "volume") {
   if (!exerciseName || !ui.exerciseHistoryPanel) return;
   selectedExerciseHistoryName = exerciseName;
-  const points = getExerciseHistoryPoints(exerciseName);
+  const points = getExerciseHistoryPoints(exerciseName, mode);
   ui.exerciseHistoryPanel.classList.remove("hidden");
   if (ui.exerciseHistoryTitle) ui.exerciseHistoryTitle.textContent = exerciseName;
   if (ui.exerciseHistorySubtitle) {
+    const modeLabel = mode === "weight" ? "heaviest set over time" : "volume (kg) over time";
     ui.exerciseHistorySubtitle.textContent = points.length
-      ? `${points.length} logged session${points.length === 1 ? "" : "s"} — volume (kg) over time`
+      ? `${points.length} logged session${points.length === 1 ? "" : "s"} — ${modeLabel}`
       : "No completed session data for this exercise yet.";
   }
   renderExerciseHistoryChart(ui.exerciseHistoryChart, points);
@@ -361,7 +366,9 @@ function showExerciseHistory(exerciseName) {
     [...points].reverse().slice(0, 8).forEach((p) => {
       const line = document.createElement("p");
       line.className = "exercise-history-point";
-      line.textContent = `${formatSessionDate(p.dateKey)} — ${p.info} (${p.volume.toLocaleString()} kg volume)`;
+      line.textContent = mode === "weight"
+        ? `${formatSessionDate(p.dateKey)} — ${p.info}`
+        : `${formatSessionDate(p.dateKey)} — ${p.info} (${p.volume.toLocaleString()} kg volume)`;
       ui.exerciseHistoryPoints.appendChild(line);
     });
   }
@@ -377,14 +384,14 @@ function hideExerciseHistory() {
   document.querySelectorAll(".record-row-clickable.is-selected").forEach((row) => row.classList.remove("is-selected"));
 }
 
-function bindExerciseHistoryRow(row, exerciseName, { skip = false } = {}) {
+function bindExerciseHistoryRow(row, exerciseName, { skip = false, mode = "volume" } = {}) {
   if (!exerciseName || skip) return;
   row.classList.add("record-row-clickable");
   row.dataset.exerciseName = exerciseName;
   row.tabIndex = 0;
   row.setAttribute("role", "button");
   row.setAttribute("aria-label", `View history for ${exerciseName}`);
-  const open = () => showExerciseHistory(exerciseName);
+  const open = () => showExerciseHistory(exerciseName, mode);
   row.addEventListener("click", open);
   row.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {

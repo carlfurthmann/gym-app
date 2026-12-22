@@ -395,7 +395,7 @@ function renderRecordsPage() {
         detail.textContent = `${best.oneRm} kg — ${formatSessionDate(best.oneRmDateKey || "")}`;
         row.appendChild(head);
         row.appendChild(detail);
-        bindExerciseHistoryRow(row, name);
+        bindExerciseHistoryRow(row, name, { mode: "weight" });
         ui.recordsOneRmList.appendChild(row);
       });
     }
