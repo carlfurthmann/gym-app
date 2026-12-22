@@ -116,9 +116,15 @@ function mergeStatePayloads(localPayload, cloudPayload) {
   const settingsWinner = newer(local.settingsUpdatedAt, cloud.settingsUpdatedAt) ? local : cloud;
   const scheduleWinner = newer(local.scheduleUpdatedAt || local.libraryUpdatedAt, cloud.scheduleUpdatedAt || cloud.libraryUpdatedAt) ? local : cloud;
 
+  const deletedWorkoutIds = Array.from(new Set([
+    ...(local.deletedWorkoutIds || []),
+    ...(cloud.deletedWorkoutIds || [])
+  ]));
+
   return {
     ...local,
-    workoutLibrary: libraryWinner.workoutLibrary,
+    deletedWorkoutIds,
+    workoutLibrary: libraryWinner.workoutLibrary.filter((w) => !deletedWorkoutIds.includes(w.id)),
     libraryUpdatedAt: libraryWinner.libraryUpdatedAt,
     rotationWorkoutIds: rotationWinner.rotationWorkoutIds,
     rotationUpdatedAt: rotationWinner.rotationUpdatedAt,

@@ -500,6 +500,8 @@ function deleteWorkoutById(workoutId) {
   const workout = getWorkoutById(workoutId);
   if (!workout) return;
   if (!confirm(`Delete "${workout.name}"? This cannot be undone.`)) return;
+  state.deletedWorkoutIds = state.deletedWorkoutIds || [];
+  if (!state.deletedWorkoutIds.includes(workoutId)) state.deletedWorkoutIds.push(workoutId);
   state.workoutLibrary = state.workoutLibrary.filter((w) => w.id !== workoutId);
   state.rotationWorkoutIds = state.rotationWorkoutIds.filter((id) => id !== workoutId);
   Object.keys(state.weeklyDayConfig).forEach((day) => {

@@ -297,12 +297,15 @@ function migrateState(parsed) {
   s.completedByDate = s.completedByDate || {};
   s.weekRestDayOverrides = s.weekRestDayOverrides || {};
   s.dailyWorkoutOverrides = s.dailyWorkoutOverrides || {};
+  s.deletedWorkoutIds = Array.isArray(s.deletedWorkoutIds) ? s.deletedWorkoutIds : [];
   if (!Array.isArray(s.workoutLibrary) || !s.workoutLibrary.length) migrateFromTemplates(s);
-  s.workoutLibrary = (s.workoutLibrary || []).map((w) => ({
-    id: w.id || newWorkoutId(),
-    name: w.name || w.focus || "Workout",
-    exercises: Array.isArray(w.exercises) ? w.exercises : []
-  }));
+  s.workoutLibrary = (s.workoutLibrary || [])
+    .filter((w) => !s.deletedWorkoutIds.includes(w.id || ""))
+    .map((w) => ({
+      id: w.id || newWorkoutId(),
+      name: w.name || w.focus || "Workout",
+      exercises: Array.isArray(w.exercises) ? w.exercises : []
+    }));
   s.workoutLibrary.forEach((w) => normalizeExercises(w.exercises));
   s.rotationWorkoutIds = (s.rotationWorkoutIds || [])
     .filter((id) => {
@@ -417,6 +420,7 @@ function getStatePayload() {
     setLogByDate: state.setLogByDate,
     doneSetsByDate: state.doneSetsByDate,
     dailyExtraExercises: state.dailyExtraExercises,
+    deletedWorkoutIds: state.deletedWorkoutIds || [],
     libraryUpdatedAt: state.libraryUpdatedAt,
     rotationUpdatedAt: state.rotationUpdatedAt,
     profileUpdatedAt: state.profileUpdatedAt,
@@ -431,6 +435,7 @@ function applyStatePayload(payload) {
   state.completedByDate = migrated.completedByDate;
   state.weekRestDayOverrides = migrated.weekRestDayOverrides;
   state.dailyWorkoutOverrides = migrated.dailyWorkoutOverrides;
+  state.deletedWorkoutIds = migrated.deletedWorkoutIds;
   state.workoutLibrary = migrated.workoutLibrary;
   state.rotationWorkoutIds = migrated.rotationWorkoutIds;
   state.weeklyDayConfig = migrated.weeklyDayConfig;
