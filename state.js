@@ -330,7 +330,7 @@ function migrateState(parsed) {
   };
   const defaultLiquidBg = !isMobileDevice();
   const creatineReminder = s.userSettings?.reminders?.creatine || {};
-  const ANIM_OPTIONS = ['off', 'chrome', 'liquid'];
+  const ANIM_OPTIONS = ['off', 'chrome', 'liquid', 'waves'];
   let defaultAnim;
   if (s.userSettings?.backgroundAnim && ANIM_OPTIONS.includes(s.userSettings.backgroundAnim)) {
     defaultAnim = s.userSettings.backgroundAnim;

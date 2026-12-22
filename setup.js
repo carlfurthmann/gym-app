@@ -382,6 +382,8 @@ function setup() {
 
 let _chromeCleanup = null;
 let _chromeThemeListener = null;
+let _wavesCleanup = null;
+let _wavesThemeListener = null;
 
 setup();
 
@@ -398,11 +400,18 @@ function setBackgroundAnim(type) {
   const chromeBg = document.getElementById('liquidChromeBg');
   if (chromeBg) chromeBg.classList.add('hidden');
 
+  // Stop waves if running
+  if (_wavesThemeListener) { window.removeEventListener('colorscheme:changed', _wavesThemeListener); _wavesThemeListener = null; }
+  if (_wavesCleanup) { _wavesCleanup(); _wavesCleanup = null; }
+  const wavesBg = document.getElementById('wavesBg');
+  if (wavesBg) wavesBg.classList.add('hidden');
+
   // Stop liquid-ether and start/stop as needed
   initLiquidBackground();
 
-  // Start chrome
+  // Start selected animation
   if (type === 'chrome') _startChrome(true);
+  if (type === 'waves') _startWaves(true);
 
   // Update hint
   if (ui.backgroundAnimHint) {
@@ -411,6 +420,7 @@ function setBackgroundAnim(type) {
       off:    '',
       chrome: 'Liquid chrome effect. WebGL — off by default on phones.' + (mobile ? ' Try it above.' : ''),
       liquid: 'Fluid animation. WebGL — off by default on phones.' + (mobile ? ' Try it above.' : ''),
+      waves:  'Interactive wave animation. WebGL — off by default on phones.' + (mobile ? ' Try it above.' : ''),
     };
     const text = hints[type] || '';
     ui.backgroundAnimHint.textContent = text;
@@ -445,6 +455,29 @@ function _startChrome(withIntro) {
   });
   _chromeThemeListener = () => _startChrome(false);
   window.addEventListener('colorscheme:changed', _chromeThemeListener);
+}
+
+function _startWaves(withIntro) {
+  if (_wavesThemeListener) { window.removeEventListener('colorscheme:changed', _wavesThemeListener); _wavesThemeListener = null; }
+  if (_wavesCleanup) { _wavesCleanup(); _wavesCleanup = null; }
+  if (typeof createWaves !== 'function') return;
+  const wavesBg = document.getElementById('wavesBg');
+  if (!wavesBg) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const isLight = !document.documentElement.classList.contains('dark');
+  wavesBg.classList.remove('hidden');
+  document.body.classList.add('liquid-bg-active');
+  _wavesCleanup = createWaves(wavesBg, {
+    lineColor: cssThemeVar('--gym-primary', '#7C3AED'),
+    accentColor: cssThemeVar('--gym-secondary', '#6D28D9'),
+    lightMode: isLight,
+    mouseInteraction: true,
+    clickRipple: true,
+    intro: withIntro !== false,
+    fade: 0.08,
+  });
+  _wavesThemeListener = () => _startWaves(false);
+  window.addEventListener('colorscheme:changed', _wavesThemeListener);
 }
 
 function initElasticMeshLogo(withIntro) {
