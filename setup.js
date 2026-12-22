@@ -379,3 +379,47 @@ function setup() {
 }
 
 setup();
+
+if (typeof createElasticMesh === 'function') {
+  const brandMark = document.querySelector('.brand-mark');
+  if (brandMark) {
+    const root = document.documentElement;
+    const primaryColor = getComputedStyle(root).getPropertyValue('--gym-primary').trim() || '#7C3AED';
+    const isDark = root.classList.contains('dark');
+    let elasticMeshCleanup = createElasticMesh(brandMark, {
+      text: 'BBL',
+      fontFamily: 'Arial Black, Arial, sans-serif',
+      fontWeight: 900,
+      color: primaryColor,
+      material: 'balloon',
+      inflate: 1.2,
+      stiffness: 0.4,
+      wobble: 0.7,
+      shadow: 0.6,
+      intro: true,
+      theme: isDark ? 'dark' : 'light',
+    });
+
+    // Re-init when theme changes (user switches color scheme or dark/light)
+    const themeObserver = new MutationObserver(() => {
+      if (elasticMeshCleanup) elasticMeshCleanup();
+      brandMark.classList.remove('em-active');
+      const newColor = getComputedStyle(root).getPropertyValue('--gym-primary').trim() || '#7C3AED';
+      const newDark = root.classList.contains('dark');
+      elasticMeshCleanup = createElasticMesh(brandMark, {
+        text: 'BBL',
+        fontFamily: 'Arial Black, Arial, sans-serif',
+        fontWeight: 900,
+        color: newColor,
+        material: 'balloon',
+        inflate: 1.2,
+        stiffness: 0.4,
+        wobble: 0.7,
+        shadow: 0.6,
+        intro: false,
+        theme: newDark ? 'dark' : 'light',
+      });
+    });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+}
